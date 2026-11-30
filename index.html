@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- Hace que en el celular la página use el ancho real de la pantalla -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tienda</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <!-- ENCABEZADO: el logo y el nombre los pone tienda.js desde "ajustes" -->
+  <header class="encabezado">
+    <img id="logo" class="logo" alt="" hidden>
+    <h1 id="nombre-tienda">Cargando…</h1>
+  </header>
+
+  <main>
+    <!-- VISTA 1: CATÁLOGO (lista de productos) -->
+    <section id="vista-catalogo" class="catalogo">
+      <!-- FILTROS: en celular van arriba; en computadora son una barra lateral.
+           Es el MISMO HTML: solo el CSS cambia cómo se acomoda. -->
+      <aside class="filtros">
+        <input id="buscador" class="buscador" type="search"
+               placeholder="Buscar producto…" aria-label="Buscar producto">
+
+        <h2 class="filtros-titulo">Categorías</h2>
+        <!-- Botones de categoría (los crea tienda.js) -->
+        <nav id="filtro-categorias" class="filtro" aria-label="Filtrar por categoría"></nav>
+
+        <h2 class="filtros-titulo">Tallas</h2>
+        <!-- Botones de talla (los crea tienda.js) -->
+        <nav id="filtro-tallas" class="filtro" aria-label="Filtrar por talla"></nav>
+      </aside>
+
+      <div class="resultados">
+        <!-- Mensajes: "Cargando…", "No hay productos", errores -->
+        <p id="mensaje" class="mensaje">Cargando productos…</p>
+
+        <!-- Aquí tienda.js dibuja una tarjeta por producto -->
+        <div id="lista-productos" class="grilla"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: DETALLE de un producto (oculta hasta que se toca uno) -->
+    <section id="vista-detalle" class="detalle" hidden>
+      <a href="#" class="volver">← Volver al catálogo</a>
+
+      <div class="detalle-contenido">
+        <div id="detalle-fotos" class="detalle-fotos"></div>
+
+        <div class="detalle-info">
+          <h2 id="detalle-nombre"></h2>
+          <p id="detalle-precio" class="precio"></p>
+          <p id="detalle-descripcion" class="descripcion"></p>
+
+          <h3>Elige tu talla</h3>
+          <div id="detalle-tallas" class="tallas-elegir"></div>
+
+          <!-- Empieza apagado: se activa al elegir una talla -->
+          <a id="boton-whatsapp" class="boton-whatsapp desactivado"
+             target="_blank" rel="noopener" aria-disabled="true">
+            Elige una talla para pedir
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Librería de Supabase desde CDN (versión fija para que no cambie sola) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <!-- El orden importa: primero la configuración, luego la lógica -->
+  <script src="js/config.js"></script>
+  <script src="js/tienda.js"></script>
+</body>
+</html>

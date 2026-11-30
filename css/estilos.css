@@ -1,0 +1,318 @@
+/* =====================================================================
+   estilos.css · Tienda pública
+   Mobile-first: primero se escribe cómo se ve en CELULAR.
+   Las reglas @media de abajo solo AGREGAN cambios para pantallas grandes.
+   ===================================================================== */
+
+/* ---------- 1. VARIABLES (colores de la marca) ----------
+   Estos son valores por defecto. tienda.js los reemplaza con los
+   colores que tu mamá guardó en la tabla "ajustes". */
+:root {
+  --color-primario: #1f3a5f;    /* fondo del encabezado y botones */
+  --color-secundario: #ffffff;  /* texto encima del color primario */
+  --color-fondo: #f6f5f3;
+  --color-texto: #222222;
+  --color-suave: #6b6b6b;
+  --color-borde: #e2e0dc;
+  --color-whatsapp: #1fa855;
+  --radio: 12px;
+}
+
+/* ---------- 2. BASE ---------- */
+* { box-sizing: border-box; }   /* el padding no agranda las cajas */
+
+/* El atributo "hidden" debe ganarle a cualquier "display" de abajo */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.4;
+}
+
+img { max-width: 100%; display: block; }
+
+main {
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ---------- 3. ENCABEZADO ---------- */
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--color-primario);
+  color: var(--color-secundario);
+}
+
+.logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.encabezado h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+/* ---------- 4. FILTROS (buscador, categorías, tallas) ---------- */
+.buscador {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;           /* con menos de 16px, el iPhone hace zoom al escribir */
+}
+
+/* En celular los títulos "Categorías" y "Tallas" se ocultan para ahorrar
+   espacio (los botones se entienden solos). Siguen existiendo para
+   lectores de pantalla. En computadora sí se muestran (ver sección 8). */
+.filtros-titulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.filtro {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;          /* en celular se desliza de lado si no caben */
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+.filtro button {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.filtro button.activo {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-secundario);
+}
+
+.mensaje {
+  text-align: center;
+  color: var(--color-suave);
+  padding: 24px 0;
+}
+
+/* ---------- 5. GRILLA DE PRODUCTOS ----------
+   Celular: 2 columnas pequeñas (como la mayoría de tiendas en Instagram). */
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.tarjeta {
+  display: block;
+  background: #fff;
+  border-radius: var(--radio);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.tarjeta img {
+  width: 100%;
+  aspect-ratio: 3 / 4;       /* todas las fotos del mismo tamaño */
+  object-fit: cover;
+  background: var(--color-borde);
+}
+
+.tarjeta-info { padding: 10px; }
+
+.tarjeta h2 {
+  font-size: 0.95rem;
+  margin: 0 0 4px;
+}
+
+.precio {
+  font-weight: 700;
+  color: var(--color-primario);
+  margin: 0 0 6px;
+}
+
+.tallas-mini {
+  font-size: 0.8rem;
+  color: var(--color-suave);
+  margin: 0;
+}
+
+.agotado-etiqueta {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+/* ---------- 6. DETALLE DEL PRODUCTO ---------- */
+.volver {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--color-primario);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Fotos: en celular se deslizan de lado, una por pantalla */
+.detalle-fotos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  border-radius: var(--radio);
+}
+
+.detalle-fotos img {
+  flex: 0 0 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  scroll-snap-align: start;
+  border-radius: var(--radio);
+  background: var(--color-borde);
+}
+
+.detalle-info h2 { margin: 16px 0 4px; }
+.detalle-info h3 { font-size: 1rem; margin: 20px 0 8px; }
+
+.descripcion {
+  color: var(--color-suave);
+  white-space: pre-line;     /* respeta los saltos de línea que escriba tu mamá */
+}
+
+.tallas-elegir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tallas-elegir button {
+  min-width: 52px;
+  padding: 10px 14px;        /* botones grandes = fáciles de tocar con el dedo */
+  border: 2px solid var(--color-borde);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tallas-elegir button.elegida {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+  color: var(--color-secundario);
+}
+
+.tallas-elegir button:disabled {
+  color: #b5b5b5;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.boton-whatsapp {
+  display: block;
+  margin-top: 24px;
+  padding: 14px;
+  border-radius: var(--radio);
+  background: var(--color-whatsapp);
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.boton-whatsapp.desactivado {
+  background: #c9c9c9;
+  pointer-events: none;      /* no se puede tocar mientras esté apagado */
+}
+
+/* ---------- 7. TABLET (desde 600px de ancho) ---------- */
+@media (min-width: 600px) {
+  .grilla { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tarjeta h2 { font-size: 1rem; }
+}
+
+/* ---------- 8. COMPUTADORA (desde 900px de ancho) ---------- */
+@media (min-width: 900px) {
+  /* Catálogo en dos columnas: barra lateral fija de 220px + productos */
+  .catalogo {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .filtros {
+    position: sticky;        /* la barra se queda visible al bajar */
+    top: 16px;
+    background: #fff;
+    border-radius: var(--radio);
+    padding: 16px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  }
+
+  /* En la barra lateral los títulos sí se ven */
+  .filtros-titulo {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-suave);
+    margin: 16px 0 8px;
+  }
+
+  /* Categorías: una debajo de otra, como un menú */
+  #filtro-categorias {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #filtro-categorias button { text-align: left; border-radius: 8px; }
+
+  /* Tallas: varias por fila, bajando de línea si no caben */
+  #filtro-tallas { flex-wrap: wrap; overflow-x: visible; }
+
+  /* Con la barra lateral queda menos espacio: 3 columnas de productos */
+  .grilla { grid-template-columns: repeat(3, 1fr); }
+
+  /* Detalle en dos columnas: fotos a la izquierda, datos a la derecha */
+  .detalle-contenido {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .detalle-info h2 { margin-top: 0; }
+}
+
+/* ---------- 9. PANTALLA GRANDE (desde 1200px) ---------- */
+@media (min-width: 1200px) {
+  .grilla { grid-template-columns: repeat(4, 1fr); }
+}

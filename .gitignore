@@ -1,0 +1,38 @@
+# ============================================================
+# .gitignore: archivos que Git NO debe guardar ni subir a GitHub
+# Cada línea es un patrón. "#" al inicio = comentario.
+# ============================================================
+
+# --- Secretos y variables de entorno ---
+# Aquí NUNCA debe ir la service_role key, pero si algún día
+# creas un .env para pruebas, esto evita que se suba.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Configuración local de Claude Code ---
+# settings.local.json es personal de esta PC (permisos, etc.).
+.claude/settings.local.json
+
+# --- Netlify ---
+# Carpeta que crea la herramienta de Netlify al probar en local.
+.netlify/
+
+# --- Dependencias (por si algún día usas npm para herramientas) ---
+node_modules/
+
+# --- Archivos basura del sistema operativo ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Editores ---
+.vscode/
+.idea/
+*.swp
+
+# --- Registros y temporales ---
+*.log
+*.tmp
