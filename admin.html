@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Le pide a Google y otros buscadores que NO muestren esta página -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel de administración</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- ============ VISTA: CARGANDO (mientras revisamos la sesión) ============ -->
+  <div id="vista-cargando" class="centrado">
+    <p>Cargando…</p>
+  </div>
+
+
+  <!-- ============ VISTA: LOGIN ============ -->
+  <div id="vista-login" class="centrado" hidden>
+    <form id="form-login" class="tarjeta login">
+      <h1>Panel de la tienda</h1>
+      <p class="ayuda">Entra con tu correo y contraseña.</p>
+
+      <label for="login-correo">Correo</label>
+      <!-- autocomplete ayuda a que el celular recuerde y sugiera el correo -->
+      <input id="login-correo" type="email" autocomplete="username" required>
+
+      <label for="login-clave">Contraseña</label>
+      <input id="login-clave" type="password" autocomplete="current-password" required>
+
+      <!-- role="alert" = los lectores de pantalla leen el error en voz alta -->
+      <p id="login-error" class="error" role="alert" hidden></p>
+
+      <button id="login-boton" type="submit" class="boton-principal">Entrar</button>
+    </form>
+  </div>
+
+
+  <!-- ============ VISTA: PANEL (solo para admins) ============ -->
+  <div id="vista-panel" hidden>
+    <header class="barra">
+      <span id="panel-titulo" class="barra-titulo">Panel</span>
+      <a href="index.html" target="_blank" rel="noopener" class="barra-enlace">Ver tienda</a>
+      <button id="boton-salir" type="button" class="barra-enlace">Salir</button>
+    </header>
+
+    <main class="contenido">
+
+      <!-- ---------- AJUSTES DE LA TIENDA ---------- -->
+      <form id="form-ajustes" class="tarjeta">
+        <h2>Ajustes de la tienda</h2>
+
+        <!-- Vista previa: muestra cómo quedará el encabezado con los colores elegidos -->
+        <div id="vista-previa" class="vista-previa">
+          <img id="previa-logo" class="previa-logo" alt="" hidden>
+          <span id="previa-nombre">Mi Tienda</span>
+        </div>
+
+        <label for="aj-nombre">Nombre de la tienda</label>
+        <input id="aj-nombre" type="text" maxlength="60" required>
+
+        <div class="fila-colores">
+          <div>
+            <label for="aj-color-primario">Color principal</label>
+            <input id="aj-color-primario" type="color">
+          </div>
+          <div>
+            <label for="aj-color-secundario">Color del texto</label>
+            <input id="aj-color-secundario" type="color">
+          </div>
+        </div>
+
+        <label for="aj-whatsapp">WhatsApp para pedidos</label>
+        <!-- inputmode="numeric" = en el celular aparece el teclado de números -->
+        <input id="aj-whatsapp" type="text" inputmode="numeric"
+               pattern="[0-9]{10,15}" placeholder="593991234567">
+        <p class="ayuda">Con código de país, sin "+", sin espacios y sin el 0 inicial.</p>
+
+        <label for="aj-logo">Logo</label>
+        <input id="aj-logo" type="file" accept="image/*">
+        <p class="ayuda">Se reduce automáticamente antes de subirlo.</p>
+        <button id="aj-quitar-logo" type="button" class="boton-secundario" hidden>
+          Quitar logo
+        </button>
+
+        <p id="aj-mensaje" class="mensaje" role="status" hidden></p>
+
+        <button id="aj-guardar" type="submit" class="boton-principal">Guardar cambios</button>
+      </form>
+
+      <!-- Aquí irán categorías (3b) y productos (3c y 3d) -->
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/imagenes.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

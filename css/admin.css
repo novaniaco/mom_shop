@@ -1,0 +1,212 @@
+/* =====================================================================
+   admin.css · Panel de administración
+   Mobile-first: tu mamá lo usará sobre todo desde el celular, así que
+   los botones y campos son grandes y fáciles de tocar.
+   Los colores del panel son FIJOS (no salen de "ajustes"): así, aunque
+   se elija un color raro para la tienda, el panel siempre se lee bien.
+   ===================================================================== */
+
+:root {
+  --panel-primario: #2b2d42;
+  --panel-fondo: #f3f3f5;
+  --panel-texto: #1d1d1f;
+  --panel-suave: #6b6b70;
+  --panel-borde: #d8d8de;
+  --panel-error: #b3261e;
+  --panel-ok: #1e7b3a;
+  --radio: 12px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--panel-fondo);
+  color: var(--panel-texto);
+  line-height: 1.4;
+}
+
+/* ---------- Vistas centradas (cargando y login) ---------- */
+.centrado {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* ---------- Tarjetas (cajas blancas) ---------- */
+.tarjeta {
+  background: #fff;
+  border-radius: var(--radio);
+  padding: 20px 16px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.login {
+  width: 100%;
+  max-width: 380px;
+}
+
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 16px; }
+
+/* ---------- Formularios ---------- */
+label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 6px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--panel-borde);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;           /* con menos de 16px, el iPhone hace zoom */
+  background: #fff;
+}
+
+input:focus {
+  outline: 2px solid var(--panel-primario);
+  outline-offset: 1px;
+}
+
+/* Un campo con dato inválido (ej. WhatsApp con letras) se marca en rojo,
+   pero solo después de que la persona escribió algo */
+input:user-invalid { border-color: var(--panel-error); }
+
+input[type="file"] { width: 100%; font: inherit; }
+
+input[type="color"] {
+  width: 100%;
+  height: 48px;
+  padding: 2px;
+  border: 1px solid var(--panel-borde);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.fila-colores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ayuda {
+  font-size: 0.85rem;
+  color: var(--panel-suave);
+  margin: 6px 0 0;
+}
+
+.error {
+  color: var(--panel-error);
+  font-weight: 600;
+  margin: 12px 0 0;
+}
+
+.mensaje {
+  font-weight: 600;
+  margin: 16px 0 0;
+}
+.mensaje.ok    { color: var(--panel-ok); }
+.mensaje.error { color: var(--panel-error); }
+
+/* ---------- Botones ---------- */
+.boton-principal,
+.boton-secundario {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border-radius: var(--radio);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-principal {
+  border: none;
+  background: var(--panel-primario);
+  color: #fff;
+}
+
+.boton-secundario {
+  border: 1px solid var(--panel-borde);
+  background: #fff;
+  color: var(--panel-texto);
+  margin-top: 10px;
+  padding: 10px;
+}
+
+button:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- Barra superior del panel ---------- */
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--panel-primario);
+  color: #fff;
+}
+
+.barra-titulo {
+  flex: 1;                   /* ocupa todo el espacio libre: empuja los enlaces a la derecha */
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;   /* si el nombre es largo, termina en "…" */
+  white-space: nowrap;
+}
+
+.barra-enlace {
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.contenido {
+  padding: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* ---------- Vista previa del encabezado de la tienda ---------- */
+.vista-previa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  /* Los colores los pone admin.js con lo que se elija en el formulario */
+  background: #1f3a5f;
+  color: #fff;
+}
+
+.previa-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ---------- Tablet y computadora ---------- */
+@media (min-width: 600px) {
+  .tarjeta { padding: 24px; }
+}
