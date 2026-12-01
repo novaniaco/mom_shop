@@ -206,6 +206,85 @@ button:disabled { opacity: 0.6; cursor: wait; }
   background: #fff;
 }
 
+/* Separación entre tarjetas del panel (ajustes, categorías, productos…) */
+.contenido > * + * { margin-top: 16px; }
+
+/* Oculto a la vista, pero lo leen los lectores de pantalla */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Categorías ---------- */
+.lista-categorias {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.fila-categoria {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--panel-borde);
+}
+
+.fila-categoria .nombre {
+  flex: 1;                   /* el nombre ocupa el espacio libre */
+  min-width: 0;              /* deja que se achique para que quepan los botones */
+  overflow-wrap: anywhere;   /* si no cabe, baja de línea (no se corta con "…",
+                                porque "Ropa interior femenina" y "masculina"
+                                quedarían iguales: "Ropa interior…") */
+}
+
+.fila-categoria .cantidad {
+  font-size: 0.8rem;
+  color: var(--panel-suave);
+}
+
+.fila-categoria input { flex: 1; min-width: 0; padding: 8px; }
+
+/* Botones pequeños cuadrados: ↑ ↓ ✎ 🗑 */
+.boton-icono {
+  flex: 0 0 auto;
+  min-width: 40px;
+  height: 40px;              /* 40px = tamaño cómodo para el dedo */
+  padding: 0 8px;
+  border: 1px solid var(--panel-borde);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton-icono:disabled { opacity: 0.3; cursor: not-allowed; }
+.boton-icono.peligro { color: var(--panel-error); }
+
+.fila-agregar {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.fila-agregar input { flex: 1; min-width: 0; }
+
+.boton-agregar {
+  flex: 0 0 auto;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--panel-primario);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* ---------- Tablet y computadora ---------- */
 @media (min-width: 600px) {
   .tarjeta { padding: 24px; }

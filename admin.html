@@ -89,7 +89,25 @@
         <button id="aj-guardar" type="submit" class="boton-principal">Guardar cambios</button>
       </form>
 
-      <!-- Aquí irán categorías (3b) y productos (3c y 3d) -->
+      <!-- ---------- CATEGORÍAS ---------- -->
+      <section class="tarjeta">
+        <h2>Categorías</h2>
+        <p class="ayuda">El orden de esta lista es el orden en que aparecen en la tienda.</p>
+
+        <!-- Aquí admin.js dibuja una fila por categoría -->
+        <ul id="lista-categorias" class="lista-categorias"></ul>
+
+        <form id="form-nueva-categoria" class="fila-agregar">
+          <label for="cat-nueva" class="solo-lector">Nombre de la nueva categoría</label>
+          <input id="cat-nueva" type="text" maxlength="40"
+                 placeholder="Ej: Pijamas" required>
+          <button id="cat-agregar" type="submit" class="boton-agregar">Agregar</button>
+        </form>
+
+        <p id="cat-mensaje" class="mensaje" role="status" hidden></p>
+      </section>
+
+      <!-- Aquí irán los productos (3c y 3d) -->
 
     </main>
   </div>

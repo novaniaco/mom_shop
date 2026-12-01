@@ -1,5 +1,6 @@
 // =====================================================================
-// admin.js · Panel de administración (paso 3a: login + ajustes)
+// admin.js · Panel de administración
+//   3a: login + ajustes · 3b: categorías
 // =====================================================================
 // RECORDATORIO IMPORTANTE:
 // Este archivo NO es la seguridad de la tienda. Cualquiera puede abrir
@@ -22,6 +23,8 @@ let ajustes = null;      // la fila de "ajustes" tal como está en la base
 let logoNuevo = null;    // imagen ya comprimida, esperando a "Guardar" (o null)
 let quitarLogo = false;  // true si tocó "Quitar logo"
 let urlVistaPrevia = null; // dirección temporal para mostrar el logo nuevo
+let categorias = [];     // [{ id, nombre, orden, productos: n }] en su orden
+let editandoId = null;   // id de la categoría que se está renombrando (o null)
 
 
 // ---------- VISTAS ----------
@@ -94,7 +97,8 @@ async function entrarAlPanel() {
       return;
     }
 
-    await cargarAjustes();
+    // Ajustes y categorías no dependen entre sí: los pedimos a la vez
+    await Promise.all([cargarAjustes(), cargarCategorias()]);
     mostrarVista("panel");
   } catch (error) {
     console.error("Error al abrir el panel:", error);
@@ -272,6 +276,234 @@ $("form-ajustes").addEventListener("submit", async (evento) => {
     boton.textContent = "Guardar cambios";
   }
 });
+
+
+// =====================================================================
+// 3. CATEGORÍAS
+// =====================================================================
+async function cargarCategorias() {
+  // "productos(count)" le pide a Supabase que cuente cuántos productos
+  // apuntan a cada categoría, sin traerlos todos. Llega como [{ count: 3 }].
+  const { data, error } = await db
+    .from("categorias")
+    .select("id, nombre, orden, productos(count)")
+    .order("orden")
+    .order("nombre");   // si dos tienen el mismo "orden", desempata por nombre
+  if (error) throw error;
+
+  categorias = data.map((c) => ({
+    id: c.id,
+    nombre: c.nombre,
+    orden: c.orden,
+    productos: c.productos[0]?.count ?? 0,   // ?. = "si existe"
+  }));
+  dibujarCategorias();
+}
+
+// Pequeño atajo para crear botones con menos líneas
+function crearBoton(texto, titulo, alTocar, clase = "boton-icono") {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = clase;
+  boton.textContent = texto;
+  boton.title = titulo;                       // texto al pasar el mouse
+  boton.setAttribute("aria-label", titulo);   // texto para lectores de pantalla
+  boton.addEventListener("click", alTocar);
+  return boton;
+}
+
+function dibujarCategorias() {
+  const lista = $("lista-categorias");
+  lista.replaceChildren();
+
+  if (categorias.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.className = "ayuda";
+    vacio.textContent = "Todavía no hay categorías.";
+    lista.append(vacio);
+    return;
+  }
+
+  categorias.forEach((cat, i) => {
+    const fila = document.createElement("li");
+    fila.className = "fila-categoria";
+
+    if (cat.id === editandoId) {
+      // --- Modo "renombrar": un campo de texto + Guardar / Cancelar ---
+      const campo = document.createElement("input");
+      campo.type = "text";
+      campo.maxLength = 40;
+      campo.value = cat.nombre;
+      campo.setAttribute("aria-label", "Nuevo nombre");
+      // Enter guarda, Escape cancela (cómodo en computadora)
+      campo.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") renombrarCategoria(cat, campo.value);
+        if (e.key === "Escape") cancelarEdicion();
+      });
+
+      fila.append(
+        campo,
+        crearBoton("✓", "Guardar nombre", () => renombrarCategoria(cat, campo.value)),
+        crearBoton("✕", "Cancelar", cancelarEdicion)
+      );
+      lista.append(fila);
+      campo.focus();
+      return;
+    }
+
+    // --- Modo normal: nombre, cantidad y botones ---
+    const nombre = document.createElement("span");
+    nombre.className = "nombre";
+    nombre.textContent = cat.nombre;
+
+    const cantidad = document.createElement("span");
+    cantidad.className = "cantidad";
+    cantidad.textContent = "(" + cat.productos + ")";
+    cantidad.title = cat.productos + " producto(s)";
+
+    const subir = crearBoton("↑", "Subir", () => moverCategoria(i, -1));
+    const bajar = crearBoton("↓", "Bajar", () => moverCategoria(i, +1));
+    // La primera no puede subir y la última no puede bajar
+    subir.disabled = i === 0;
+    bajar.disabled = i === categorias.length - 1;
+
+    const editar = crearBoton("✎", "Renombrar", () => {
+      editandoId = cat.id;
+      dibujarCategorias();
+    });
+    const borrar = crearBoton("🗑", "Eliminar", () => eliminarCategoria(cat), "boton-icono peligro");
+
+    fila.append(nombre, cantidad, subir, bajar, editar, borrar);
+    lista.append(fila);
+  });
+}
+
+function cancelarEdicion() {
+  editandoId = null;
+  dibujarCategorias();
+}
+
+// Desactiva todos los botones de la sección mientras se guarda algo,
+// para que no se toquen dos cosas a la vez.
+function bloquearCategorias(bloquear) {
+  document
+    .querySelectorAll("#lista-categorias button, #cat-agregar")
+    .forEach((b) => (b.disabled = bloquear));
+}
+
+// Ejecuta una acción de categorías con el manejo de errores común:
+// bloquear botones → hacer la acción → recargar la lista → mostrar mensaje.
+async function accionCategoria(accion, textoExito) {
+  bloquearCategorias(true);
+  mostrarMensaje($("cat-mensaje"), "");
+  try {
+    await accion();
+    editandoId = null;
+    await cargarCategorias();          // redibuja con datos frescos de la base
+    mostrarMensaje($("cat-mensaje"), textoExito, "ok");
+  } catch (error) {
+    console.error("Error en categorías:", error);
+    await cargarCategorias().catch(() => dibujarCategorias());
+    mostrarMensaje($("cat-mensaje"), traducirErrorCategoria(error), "error");
+  } finally {
+    // Los botones de la lista se crean de nuevo al redibujar, pero el de
+    // "Agregar" es fijo del HTML: hay que reactivarlo a mano.
+    $("cat-agregar").disabled = false;
+  }
+}
+
+
+// ---------- CREAR ----------
+$("form-nueva-categoria").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  const nombre = $("cat-nueva").value.trim();
+  if (!nombre) return;
+
+  // La nueva va al final: su orden es el mayor que exista + 1
+  const ordenNuevo = categorias.reduce((max, c) => Math.max(max, c.orden), -1) + 1;
+
+  accionCategoria(async () => {
+    const { error } = await db.from("categorias").insert({ nombre, orden: ordenNuevo });
+    if (error) throw error;
+    $("cat-nueva").value = "";
+  }, "Categoría \"" + nombre + "\" creada ✓");
+});
+
+
+// ---------- RENOMBRAR ----------
+function renombrarCategoria(cat, nombreNuevo) {
+  const nombre = nombreNuevo.trim();
+  if (!nombre) {
+    mostrarMensaje($("cat-mensaje"), "El nombre no puede quedar vacío.", "error");
+    return;
+  }
+  if (nombre === cat.nombre) return cancelarEdicion();   // no cambió nada
+
+  accionCategoria(async () => {
+    // .select().single(): si RLS lo bloquea, nos enteramos (ver ajustes)
+    const { error } = await db
+      .from("categorias")
+      .update({ nombre })
+      .eq("id", cat.id)
+      .select()
+      .single();
+    if (error) throw error;
+  }, "Nombre cambiado ✓");
+}
+
+
+// ---------- MOVER (subir / bajar) ----------
+// direccion: -1 = subir, +1 = bajar
+function moverCategoria(indice, direccion) {
+  const destino = indice + direccion;
+  if (destino < 0 || destino >= categorias.length) return;   // fuera de la lista
+
+  // 1. Armamos la lista en el NUEVO orden (intercambiando las dos)
+  const nuevaLista = [...categorias];
+  [nuevaLista[indice], nuevaLista[destino]] = [nuevaLista[destino], nuevaLista[indice]];
+
+  // 2. Cada categoría pasa a tener como "orden" su posición (0, 1, 2…).
+  //    Solo guardamos las que cambiaron. Así también se arregla si alguna
+  //    vez dos categorías quedaron con el mismo número de orden.
+  const cambios = nuevaLista
+    .map((c, posicion) => ({ id: c.id, orden: posicion, antes: c.orden }))
+    .filter((c) => c.orden !== c.antes);
+
+  accionCategoria(async () => {
+    // Promise.all lanza todas las actualizaciones a la vez y espera a todas
+    const resultados = await Promise.all(
+      cambios.map((c) =>
+        db.from("categorias").update({ orden: c.orden }).eq("id", c.id).select().single()
+      )
+    );
+    const fallo = resultados.find((r) => r.error);
+    if (fallo) throw fallo.error;
+  }, "Orden actualizado ✓");
+}
+
+
+// ---------- ELIMINAR ----------
+function eliminarCategoria(cat) {
+  // confirm() muestra una ventanita del navegador con Aceptar / Cancelar
+  const aviso = cat.productos > 0
+    ? "Tiene " + cat.productos + " producto(s). No se borrarán: quedarán sin categoría."
+    : "No tiene productos.";
+  if (!confirm("¿Eliminar la categoría \"" + cat.nombre + "\"?\n\n" + aviso)) return;
+
+  accionCategoria(async () => {
+    const { data, error } = await db.from("categorias").delete().eq("id", cat.id).select();
+    if (error) throw error;
+    // Igual que con update: si RLS bloquea un delete, no da error, borra 0 filas
+    if (data.length === 0) throw { code: "PGRST116" };
+  }, "Categoría \"" + cat.nombre + "\" eliminada ✓");
+}
+
+
+function traducirErrorCategoria(error) {
+  // 23505 = se rompió una regla "unique": el nombre ya existe
+  if (error.code === "23505") return "Ya existe una categoría con ese nombre.";
+  return traducirError(error);
+}
 
 
 // ---------- UTILIDADES ----------
