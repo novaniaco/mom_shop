@@ -107,7 +107,64 @@
         <p id="cat-mensaje" class="mensaje" role="status" hidden></p>
       </section>
 
-      <!-- Aquí irán los productos (3c y 3d) -->
+      <!-- ---------- PRODUCTOS: LISTA ---------- -->
+      <section id="seccion-productos" class="tarjeta">
+        <div class="titulo-con-boton">
+          <h2>Productos</h2>
+          <button id="prod-nuevo" type="button" class="boton-agregar">+ Nuevo</button>
+        </div>
+
+        <p id="prod-mensaje" class="mensaje" role="status" hidden></p>
+
+        <!-- Aquí admin-productos.js dibuja una fila por producto -->
+        <ul id="lista-productos" class="lista-productos"></ul>
+      </section>
+
+
+      <!-- ---------- PRODUCTOS: EDITOR (crear / editar) ---------- -->
+      <form id="form-producto" class="tarjeta" hidden novalidate>
+        <h2 id="editor-titulo">Nuevo producto</h2>
+
+        <label for="prod-nombre">Nombre</label>
+        <input id="prod-nombre" type="text" maxlength="80" required>
+
+        <label for="prod-descripcion">Descripción (opcional)</label>
+        <textarea id="prod-descripcion" rows="3" maxlength="500"></textarea>
+
+        <div class="fila-dos">
+          <div>
+            <label for="prod-precio">Precio ($)</label>
+            <!-- inputmode="decimal" = teclado de números con punto/coma -->
+            <input id="prod-precio" type="number" inputmode="decimal"
+                   min="0" step="0.01" required>
+          </div>
+          <div>
+            <label for="prod-categoria">Categoría</label>
+            <select id="prod-categoria"></select>
+          </div>
+        </div>
+
+        <label class="casilla">
+          <input id="prod-activo" type="checkbox" checked>
+          Visible en la tienda
+        </label>
+        <p class="ayuda">Si lo desmarcas, el producto se oculta pero no se borra.</p>
+
+        <h3>Tallas y stock</h3>
+        <!-- Una fila por talla: nombre de talla + cantidad + botón quitar -->
+        <div id="prod-tallas" class="lista-tallas"></div>
+        <button id="prod-agregar-talla" type="button" class="boton-secundario">
+          + Agregar talla
+        </button>
+
+        <p id="editor-mensaje" class="mensaje" role="alert" hidden></p>
+
+        <button id="prod-guardar" type="submit" class="boton-principal">Guardar producto</button>
+        <button id="prod-cancelar" type="button" class="boton-secundario">Cancelar</button>
+        <button id="prod-eliminar" type="button" class="boton-secundario peligro" hidden>
+          Eliminar producto
+        </button>
+      </form>
 
     </main>
   </div>
@@ -116,5 +173,6 @@
   <script src="js/config.js"></script>
   <script src="js/imagenes.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/admin-productos.js"></script>
 </body>
 </html>

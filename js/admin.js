@@ -1,6 +1,7 @@
 // =====================================================================
 // admin.js · Panel de administración
 //   3a: login + ajustes · 3b: categorías
+//   (3c: productos y tallas están en admin-productos.js)
 // =====================================================================
 // RECORDATORIO IMPORTANTE:
 // Este archivo NO es la seguridad de la tienda. Cualquiera puede abrir
@@ -97,8 +98,8 @@ async function entrarAlPanel() {
       return;
     }
 
-    // Ajustes y categorías no dependen entre sí: los pedimos a la vez
-    await Promise.all([cargarAjustes(), cargarCategorias()]);
+    // Ajustes, categorías y productos no dependen entre sí: los pedimos a la vez
+    await Promise.all([cargarAjustes(), cargarCategorias(), cargarProductos()]);
     mostrarVista("panel");
   } catch (error) {
     console.error("Error al abrir el panel:", error);
@@ -298,6 +299,9 @@ async function cargarCategorias() {
     productos: c.productos[0]?.count ?? 0,   // ?. = "si existe"
   }));
   dibujarCategorias();
+  // La sección de productos muestra nombres de categoría y una lista
+  // para elegirla: si las categorías cambian, también se actualiza.
+  alCambiarCategorias();
 }
 
 // Pequeño atajo para crear botones con menos líneas
@@ -544,4 +548,7 @@ async function iniciar() {
   }
 }
 
-iniciar();
+// Esperamos a "DOMContentLoaded" (la página y TODOS los scripts cargados)
+// antes de arrancar. Si arrancáramos aquí mismo, admin-productos.js
+// podría no haberse cargado todavía y cargarProductos() no existiría.
+document.addEventListener("DOMContentLoaded", iniciar);

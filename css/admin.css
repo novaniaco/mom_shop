@@ -285,6 +285,113 @@ button:disabled { opacity: 0.6; cursor: wait; }
   cursor: pointer;
 }
 
+/* ---------- Productos: lista ---------- */
+.titulo-con-boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.titulo-con-boton h2 { margin: 0; }
+.titulo-con-boton .boton-agregar { padding: 10px 16px; }
+
+.lista-productos {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+/* Cada fila es un botón grande: se toca en cualquier parte para editar */
+.fila-producto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--panel-borde);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.miniatura {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 72px;              /* misma proporción 3:4 que en la tienda */
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--panel-borde);
+}
+
+.fila-producto .datos { flex: 1; min-width: 0; }
+.fila-producto .nombre { font-weight: 600; overflow-wrap: anywhere; }
+.fila-producto .detalle {
+  font-size: 0.85rem;
+  color: var(--panel-suave);
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--panel-borde);
+  color: var(--panel-texto);
+}
+.etiqueta.alerta { background: #fde2e1; color: var(--panel-error); }
+
+/* ---------- Productos: editor ---------- */
+h3 { font-size: 1rem; margin: 24px 0 8px; }
+
+textarea,
+select,
+input[type="number"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--panel-borde);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+  background: #fff;
+}
+textarea { resize: vertical; }
+
+.fila-dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Casilla con su texto al lado, toda la línea se puede tocar */
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.casilla input { width: 22px; height: 22px; margin: 0; }
+
+.lista-tallas { display: grid; gap: 8px; }
+
+.fila-talla {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;   /* talla | stock | botón quitar */
+  gap: 8px;
+  align-items: center;
+}
+.fila-talla input { padding: 10px; }
+
+.boton-secundario.peligro {
+  color: var(--panel-error);
+  border-color: var(--panel-error);
+  margin-top: 24px;
+}
+
 /* ---------- Tablet y computadora ---------- */
 @media (min-width: 600px) {
   .tarjeta { padding: 24px; }
