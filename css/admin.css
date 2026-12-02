@@ -386,6 +386,44 @@ textarea { resize: vertical; }
 }
 .fila-talla input { padding: 10px; }
 
+/* ---------- Fotos del producto ---------- */
+.grilla-fotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* siempre 3 lugares */
+  gap: 8px;
+}
+
+.foto-item {
+  position: relative;        /* para poder poner botones ENCIMA de la foto */
+}
+
+.foto-item img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--panel-borde);
+}
+
+/* La foto principal lleva un borde para distinguirla */
+.foto-item.principal img { outline: 3px solid var(--panel-primario); }
+
+.foto-item .etiqueta {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
+
+.foto-acciones {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+.foto-acciones .boton-icono { flex: 1; min-width: 0; height: 36px; }
+
+/* El <label> se ve como botón; el cursor de mano indica que se puede tocar */
+.boton-archivo { text-align: center; cursor: pointer; }
+
 .boton-secundario.peligro {
   color: var(--panel-error);
   border-color: var(--panel-error);

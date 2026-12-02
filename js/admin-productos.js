@@ -1,5 +1,5 @@
 // =====================================================================
-// admin-productos.js · Panel: productos y tallas (paso 3c)
+// admin-productos.js · Panel: productos y tallas (3c) y fotos (3d)
 // =====================================================================
 // Este archivo se carga DESPUÉS de admin.js y usa cosas de allí:
 //   db, $, mostrarMensaje, traducirError, borrarArchivo, categorias,
@@ -13,6 +13,15 @@ let productos = [];          // todos los productos (también los ocultos)
 let productoEditando = null; // producto abierto en el editor (null = uno nuevo)
 let tallasOriginales = [];   // tallas como estaban al abrir el editor: [{ id, talla }]
 
+// Fotos en el editor, EN ORDEN (la posición 0 es la principal).
+// Cada una es:
+//   - ya guardada:  { id, url }
+//   - nueva:        { blob, url }   (url = dirección temporal para verla)
+// Los cambios se aplican recién al tocar "Guardar producto".
+let fotosEditor = [];
+let fotosBorradas = [];      // fotos ya guardadas que se quitaron: [{ id, url }]
+const MAXIMO_FOTOS = 3;
+
 const formatoPrecio = new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" });
 
 
@@ -25,7 +34,7 @@ async function cargarProductos() {
     .from("productos")
     .select(`
       id, nombre, descripcion, precio, activo, categoria_id,
-      producto_fotos ( url, orden ),
+      producto_fotos ( id, url, orden ),
       producto_tallas ( id, talla, stock )
     `)
     .order("creado_en", { ascending: false });
@@ -158,6 +167,14 @@ function abrirEditor(producto) {
     : [{ talla: "S", stock: 0 }, { talla: "M", stock: 0 }, { talla: "L", stock: 0 }];
   tallas.forEach((t) => agregarFilaTalla(t.talla, t.stock));
 
+  // Fotos: las guardadas, ordenadas (la principal primero)
+  liberarFotosNuevas();
+  fotosEditor = producto
+    ? [...producto.producto_fotos].sort((a, b) => a.orden - b.orden).map((f) => ({ id: f.id, url: f.url }))
+    : [];
+  fotosBorradas = [];
+  dibujarFotos();
+
   // Mostramos el editor EN LUGAR de la lista (en celular no caben ambos)
   $("seccion-productos").hidden = true;
   $("form-producto").hidden = false;
@@ -166,6 +183,9 @@ function abrirEditor(producto) {
 
 function cerrarEditor() {
   productoEditando = null;
+  liberarFotosNuevas();
+  fotosEditor = [];
+  fotosBorradas = [];
   $("form-producto").hidden = true;
   $("seccion-productos").hidden = false;
   $("seccion-productos").scrollIntoView({ behavior: "smooth" });
@@ -251,6 +271,168 @@ function leerTallas() {
 
 
 // =====================================================================
+// 3b. FOTOS EN EL EDITOR (todavía sin subir nada)
+// =====================================================================
+function dibujarFotos() {
+  const contenedor = $("prod-fotos");
+  contenedor.replaceChildren();
+
+  fotosEditor.forEach((foto, i) => {
+    const item = document.createElement("div");
+    item.className = "foto-item" + (i === 0 ? " principal" : "");
+
+    const img = document.createElement("img");
+    img.src = foto.url;
+    img.alt = "Foto " + (i + 1);
+    item.append(img);
+
+    if (i === 0) item.append(crearEtiqueta("Principal", ""));
+
+    const acciones = document.createElement("div");
+    acciones.className = "foto-acciones";
+    // "★" convierte esta foto en la principal (la mueve al primer lugar)
+    if (i > 0) acciones.append(crearBoton("★", "Hacer principal", () => hacerPrincipal(i)));
+    acciones.append(crearBoton("✕", "Quitar foto", () => quitarFoto(i), "boton-icono peligro"));
+    item.append(acciones);
+
+    contenedor.append(item);
+  });
+
+  // Si ya hay 3, se esconde el botón de agregar
+  $("prod-fotos-agregar").hidden = fotosEditor.length >= MAXIMO_FOTOS;
+}
+
+function hacerPrincipal(indice) {
+  // splice(indice, 1) saca la foto de su lugar; unshift la pone al inicio
+  const [foto] = fotosEditor.splice(indice, 1);
+  fotosEditor.unshift(foto);
+  dibujarFotos();
+}
+
+function quitarFoto(indice) {
+  const [foto] = fotosEditor.splice(indice, 1);
+  if (foto.id) {
+    // Ya estaba guardada: la anotamos para borrarla al guardar
+    fotosBorradas.push({ id: foto.id, url: foto.url });
+  } else {
+    // Era nueva (aún no subida): solo liberamos su dirección temporal
+    URL.revokeObjectURL(foto.url);
+  }
+  dibujarFotos();
+}
+
+// Libera la memoria de las fotos nuevas que no se llegaron a guardar
+function liberarFotosNuevas() {
+  fotosEditor.filter((f) => f.blob).forEach((f) => URL.revokeObjectURL(f.url));
+}
+
+// Al elegir fotos de la galería o la cámara
+$("prod-fotos-input").addEventListener("change", async () => {
+  const input = $("prod-fotos-input");
+  const archivos = [...input.files];
+  input.value = "";   // así se puede volver a elegir la misma foto después
+  if (archivos.length === 0) return;
+
+  const mensaje = $("editor-mensaje");
+  const libres = MAXIMO_FOTOS - fotosEditor.length;
+  const aProcesar = archivos.slice(0, libres);   // solo las que caben
+
+  mostrarMensaje(mensaje, "Preparando fotos…", "ok");
+  const errores = [];
+  for (const archivo of aProcesar) {
+    try {
+      // 1200 px de lado mayor: se ve nítida en el celular y pesa poco
+      const blob = await comprimirImagen(archivo, 1200, 0.8);
+      fotosEditor.push({ blob, url: URL.createObjectURL(blob) });
+    } catch (error) {
+      errores.push(error.message);
+    }
+  }
+  dibujarFotos();
+
+  if (errores.length > 0) {
+    mostrarMensaje(mensaje, errores[0], "error");
+  } else if (archivos.length > libres) {
+    mostrarMensaje(mensaje, "Solo se agregaron " + libres + " foto(s): el máximo es " + MAXIMO_FOTOS + ".", "error");
+  } else {
+    mostrarMensaje(mensaje, "Fotos listas. Toca \"Guardar producto\" para subirlas.", "ok");
+  }
+});
+
+
+// Aplica los cambios de fotos en Supabase. Se llama al guardar, cuando
+// el producto ya existe (necesitamos su id). Orden de los pasos:
+//   1) borrar las quitadas   (primero, para no pasar el límite de 3)
+//   2) subir las nuevas al almacenamiento y crear sus filas
+//   3) actualizar el "orden" de las que ya estaban
+async function guardarFotos(productoId) {
+  // ---- 1) Borrar las que se quitaron ----
+  if (fotosBorradas.length > 0) {
+    const ids = fotosBorradas.map((f) => f.id);
+    const { error } = await db.from("producto_fotos").delete().in("id", ids);
+    if (error) throw error;
+    for (const foto of fotosBorradas) await borrarArchivo(foto.url);
+    fotosBorradas = [];   // ya están borradas: si algo falla después, no se repite
+  }
+
+  // ---- 2) Subir las nuevas ----
+  const nuevas = fotosEditor.filter((f) => f.blob);
+  const subidas = [];   // rutas subidas, para limpiarlas si algo falla
+  try {
+    const filas = [];
+    for (const foto of nuevas) {
+      // Una carpeta por producto. Date.now() + número = nombre único
+      const ruta = "productos/" + productoId + "/" + Date.now() + "-" + subidas.length + "." + extensionDe(foto.blob);
+      const { error } = await db.storage.from("fotos").upload(ruta, foto.blob, {
+        contentType: foto.blob.type,
+        cacheControl: "31536000",
+      });
+      if (error) throw error;
+      subidas.push(ruta);
+
+      foto.urlPublica = db.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
+      filas.push({ producto_id: productoId, url: foto.urlPublica, orden: fotosEditor.indexOf(foto) });
+    }
+
+    if (filas.length > 0) {
+      const { data, error } = await db.from("producto_fotos").insert(filas).select("id, url");
+      if (error) throw error;
+
+      // Ahora son fotos "ya guardadas": les ponemos su id y soltamos el blob.
+      // Así, si un paso posterior falla y se vuelve a guardar, no se suben dos veces.
+      for (const foto of nuevas) {
+        const fila = data.find((d) => d.url === foto.urlPublica);
+        URL.revokeObjectURL(foto.url);
+        foto.id = fila.id;
+        foto.url = foto.urlPublica;
+        delete foto.blob;
+        delete foto.urlPublica;
+      }
+    }
+  } catch (error) {
+    // Si falló a la mitad, borramos los archivos que alcanzaron a subirse
+    // pero no quedaron registrados (si no, ocuparían espacio para siempre).
+    if (subidas.length > 0 && nuevas.some((f) => f.blob)) {
+      await db.storage.from("fotos").remove(subidas);
+    }
+    throw error;
+  }
+
+  // ---- 3) Actualizar el orden de todas (0 = principal) ----
+  const original = productoEditando?.producto_fotos ?? [];
+  const cambios = fotosEditor
+    .map((foto, posicion) => ({ id: foto.id, orden: posicion }))
+    .filter((c) => original.find((o) => o.id === c.id)?.orden !== c.orden);
+
+  const resultados = await Promise.all(
+    cambios.map((c) => db.from("producto_fotos").update({ orden: c.orden }).eq("id", c.id))
+  );
+  const fallo = resultados.find((r) => r.error);
+  if (fallo) throw fallo.error;
+}
+
+
+// =====================================================================
 // 4. GUARDAR
 // =====================================================================
 $("form-producto").addEventListener("submit", async (evento) => {
@@ -319,7 +501,10 @@ $("form-producto").addEventListener("submit", async (evento) => {
       if (error) throw error;
     }
 
-    // ---- 5) Recargar todo y volver a la lista ----
+    // ---- 5) Fotos: borrar, subir y ordenar ----
+    await guardarFotos(id);
+
+    // ---- 6) Recargar todo y volver a la lista ----
     // (las categorías también: su contador de productos pudo cambiar)
     await Promise.all([cargarProductos(), cargarCategorias()]);
     cerrarEditor();

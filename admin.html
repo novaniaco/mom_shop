@@ -150,6 +150,18 @@
         </label>
         <p class="ayuda">Si lo desmarcas, el producto se oculta pero no se borra.</p>
 
+        <h3>Fotos (máximo 3)</h3>
+        <p class="ayuda">La primera es la principal: es la que se ve en el catálogo.</p>
+        <!-- Aquí admin-productos.js dibuja las fotos con sus botones -->
+        <div id="prod-fotos" class="grilla-fotos"></div>
+        <!-- Un <label> que envuelve al <input type="file">: al tocar el texto
+             se abre la galería o la cámara. El input real está escondido
+             porque su aspecto por defecto es feo y difícil de tocar. -->
+        <label id="prod-fotos-agregar" class="boton-secundario boton-archivo">
+          + Agregar fotos
+          <input id="prod-fotos-input" type="file" accept="image/*" multiple class="solo-lector">
+        </label>
+
         <h3>Tallas y stock</h3>
         <!-- Una fila por talla: nombre de talla + cantidad + botón quitar -->
         <div id="prod-tallas" class="lista-tallas"></div>
