@@ -1,6 +1,6 @@
 // =====================================================================
 // admin.js · Panel de administración
-//   3a: login + ajustes · 3b: categorías
+//   3a: login + ajustes · 3b: categorías · cambiar contraseña
 //   (3c: productos y tallas están en admin-productos.js)
 // =====================================================================
 // RECORDATORIO IMPORTANTE:
@@ -507,6 +507,86 @@ function traducirErrorCategoria(error) {
   // 23505 = se rompió una regla "unique": el nombre ya existe
   if (error.code === "23505") return "Ya existe una categoría con ese nombre.";
   return traducirError(error);
+}
+
+
+// =====================================================================
+// 4. CAMBIAR CONTRASEÑA
+// =====================================================================
+
+// "Mostrar contraseñas": cambia los campos de tipo "password" (puntitos)
+// a tipo "text" (se lee). Útil en el celular para revisar lo escrito.
+$("clave-mostrar").addEventListener("change", () => {
+  const tipo = $("clave-mostrar").checked ? "text" : "password";
+  ["clave-actual", "clave-nueva", "clave-repetir"].forEach((id) => ($(id).type = tipo));
+});
+
+$("form-clave").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const mensaje = $("clave-mensaje");
+  const actual = $("clave-actual").value;
+  const nueva = $("clave-nueva").value;
+  const repetir = $("clave-repetir").value;
+
+  // ---- 1) Revisar los datos ANTES de enviar nada ----
+  if (!actual) return mostrarMensaje(mensaje, "Escribe tu contraseña actual.", "error");
+  if (nueva.length < 8) return mostrarMensaje(mensaje, "La contraseña nueva debe tener al menos 8 caracteres.", "error");
+  if (nueva !== repetir) return mostrarMensaje(mensaje, "Las dos contraseñas nuevas no coinciden.", "error");
+  if (nueva === actual) return mostrarMensaje(mensaje, "La contraseña nueva debe ser distinta de la actual.", "error");
+
+  const boton = $("clave-guardar");
+  boton.disabled = true;
+  boton.textContent = "Cambiando…";
+  mostrarMensaje(mensaje, "");
+
+  try {
+    // ---- 2) Comprobar la contraseña ACTUAL ----
+    // updateUser no la pide: le basta con que haya una sesión abierta.
+    // Entonces, si tu mamá deja el celular desbloqueado con el panel
+    // abierto, otra persona podría cambiarle la contraseña y dejarla
+    // afuera. Volviendo a iniciar sesión con la actual lo evitamos.
+    const { data: usuario } = await db.auth.getUser();
+    const correo = usuario?.user?.email;
+    if (!correo) throw { code: "sin_sesion" };
+
+    const { error: errorActual } = await db.auth.signInWithPassword({ email: correo, password: actual });
+    if (errorActual) throw { code: "clave_actual_incorrecta" };
+
+    // ---- 3) Cambiar la contraseña ----
+    const { error } = await db.auth.updateUser({ password: nueva });
+    if (error) throw error;
+
+    // Limpiamos los campos: no dejamos contraseñas escritas en la pantalla
+    $("form-clave").reset();
+    ["clave-actual", "clave-nueva", "clave-repetir"].forEach((id) => ($(id).type = "password"));
+    mostrarMensaje(mensaje, "Contraseña cambiada ✓ Úsala la próxima vez que entres.", "ok");
+  } catch (error) {
+    console.error("Error al cambiar contraseña:", error?.code ?? error);
+    mostrarMensaje(mensaje, traducirErrorClave(error), "error");
+  } finally {
+    boton.disabled = false;
+    boton.textContent = "Cambiar contraseña";
+  }
+});
+
+function traducirErrorClave(error) {
+  switch (error?.code) {
+    case "clave_actual_incorrecta":
+      return "La contraseña actual no es correcta.";
+    case "sin_sesion":
+      return "Tu sesión se cerró. Sal y vuelve a entrar.";
+    case "same_password":            // Supabase: igual a la que ya tenía
+      return "La contraseña nueva debe ser distinta de la actual.";
+    case "weak_password":            // Supabase: no cumple sus reglas
+      return "La contraseña nueva es muy débil. Usa una más larga, con letras, números y símbolos.";
+    case "reauthentication_needed":  // Supabase pide reconfirmar la identidad
+      return "Por seguridad, sal del panel, vuelve a entrar e inténtalo de nuevo.";
+    case "over_request_rate_limit":
+    case "over_email_send_rate_limit":
+      return "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
+    default:
+      return "No se pudo cambiar la contraseña. Revisa tu conexión e inténtalo de nuevo.";
+  }
 }
 
 

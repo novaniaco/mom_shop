@@ -1,0 +1,13 @@
+# =====================================================================
+# netlify.toml · Configuración de Netlify (va en la raíz del repositorio)
+# =====================================================================
+# Este archivo tiene prioridad sobre lo que esté escrito en el panel web
+# de Netlify. Así la configuración queda guardada junto al código.
+
+[build]
+  # Carpeta que se publica. SOLO lo que está dentro de public/ queda en
+  # internet. Los .sql, CLAUDE.md, .claude/ y este archivo NO se publican.
+  publish = "public"
+
+  # No hay comando de build: es HTML, CSS y JS puro, se sube tal cual.
+  command = ""

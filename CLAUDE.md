@@ -12,10 +12,12 @@ También es un proyecto de portafolio para mí (Alejandro), bajo mi emprendimien
 - La base de datos ya está creada: ver `schema.sql` (tablas: admins, ajustes, productos, producto_fotos, producto_tallas; RLS activado; bucket público `fotos`).
 
 ## Estructura esperada
-- `index.html`: tienda pública (catálogo, filtro por talla, detalle de producto, botón de pedido por WhatsApp).
-- `admin.html`: panel con login (agregar/editar/eliminar productos, 2–3 fotos por producto, stock por talla, ajustes de marca).
-- `js/config.js`: URL del proyecto y anon/publishable key de Supabase.
-- `css/`: estilos. Los colores salen de la tabla `ajustes` y se aplican con variables CSS.
+Todo lo que se publica vive en `public/` (Netlify publica solo esa carpeta, ver `netlify.toml`).
+Los `.sql`, `CLAUDE.md` y `.claude/` quedan fuera de `public/` y no se publican.
+- `public/index.html`: tienda pública (catálogo, filtro por talla, detalle de producto, botón de pedido por WhatsApp).
+- `public/admin.html`: panel con login (agregar/editar/eliminar productos, 2–3 fotos por producto, stock por talla, ajustes de marca).
+- `public/js/config.js`: URL del proyecto y anon/publishable key de Supabase.
+- `public/css/`: estilos. Los colores salen de la tabla `ajustes` y se aplican con variables CSS.
 
 ## Reglas técnicas
 - Diseño mobile-first y responsive: debe verse bien en celular, tablet y computadora.
