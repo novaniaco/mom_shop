@@ -8,10 +8,11 @@
 
 :root {
   --panel-primario: #2b2d42;
-  --panel-fondo: #f3f3f5;
-  --panel-texto: #1d1d1f;
-  --panel-suave: #6b6b70;
-  --panel-borde: #d8d8de;
+  /* Mismos tonos "suaves" que la tienda, para que el panel combine */
+  --panel-fondo: #fbf7f8;
+  --panel-texto: #3a2a30;
+  --panel-suave: #7a6a70;
+  --panel-borde: #eadfe2;
   --panel-error: #b3261e;
   --panel-ok: #1e7b3a;
   --radio: 12px;
@@ -196,6 +197,16 @@ button:disabled { opacity: 0.6; cursor: wait; }
   /* Los colores los pone admin.js con lo que se elija en el formulario */
   background: #1f3a5f;
   color: #fff;
+}
+
+/* El nombre en la vista previa usa la misma fuente que en la tienda */
+#previa-nombre {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;          /* .vista-previa es negrita: aquí la quitamos */
+  font-size: 1.5rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .previa-logo {

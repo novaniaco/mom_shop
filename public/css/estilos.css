@@ -10,10 +10,11 @@
 :root {
   --color-primario: #1f3a5f;    /* fondo del encabezado y botones */
   --color-secundario: #ffffff;  /* texto encima del color primario */
-  --color-fondo: #f6f5f3;
-  --color-texto: #222222;
-  --color-suave: #6b6b6b;
-  --color-borde: #e2e0dc;
+  /* Marca "suave": tonos cálidos rosados en lugar de grises neutros */
+  --color-fondo: #fbf7f8;
+  --color-texto: #3a2a30;
+  --color-suave: #7a6a70;
+  --color-borde: #eadfe2;
   --color-whatsapp: #1fa855;
   --radio: 12px;
 }
@@ -59,9 +60,19 @@ main {
   background: #fff;
 }
 
+/* Nombre de la tienda: misma fuente que el logo (la carga index.html) */
 .encabezado h1 {
   margin: 0;
-  font-size: 1.35rem;
+  font-family: "Playfair Display", Georgia, serif;   /* Georgia = reserva parecida */
+  font-style: italic;
+  font-weight: 400;          /* el h1 es negrita por defecto: sin esto el navegador
+                                inventaría una "negrita falsa" y se vería mal */
+  /* clamp(mínimo, ideal, máximo): crece con el ancho de la pantalla (vw),
+     pero nunca baja de 1.6rem (celular) ni pasa de 2.25rem (computadora) */
+  font-size: clamp(1.6rem, 1.2rem + 2vw, 2.25rem);
+  line-height: 1.1;
+  text-align: center;        /* si un nombre largo baja de línea, queda centrado */
+  overflow-wrap: anywhere;   /* nunca se sale de la pantalla */
 }
 
 /* ---------- 4. FILTROS (buscador, categorías, tallas) ---------- */
