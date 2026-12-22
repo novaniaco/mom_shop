@@ -1,22 +1,31 @@
 /* =====================================================================
-   estilos.css · Tienda pública
+   estilos.css · Tienda pública "suave"
    Mobile-first: primero se escribe cómo se ve en CELULAR.
    Las reglas @media de abajo solo AGREGAN cambios para pantallas grandes.
    ===================================================================== */
 
 /* ---------- 1. VARIABLES (colores de la marca) ----------
-   Estos son valores por defecto. tienda.js los reemplaza con los
-   colores que tu mamá guardó en la tabla "ajustes". */
+   Valores por defecto. tienda.js reemplaza primario y secundario con
+   los colores que tu mamá guardó en la tabla "ajustes". */
 :root {
-  --color-primario: #1f3a5f;    /* fondo del encabezado y botones */
+  --color-primario: #a8566f;    /* rosado de la marca: botones, precios */
   --color-secundario: #ffffff;  /* texto encima del color primario */
-  /* Marca "suave": tonos cálidos rosados en lugar de grises neutros */
   --color-fondo: #fbf7f8;
   --color-texto: #3a2a30;
   --color-suave: #7a6a70;
   --color-borde: #eadfe2;
   --color-whatsapp: #1fa855;
-  --radio: 12px;
+
+  /* Tonos derivados del primario con color-mix (mezcla dos colores).
+     Si tu mamá cambia el color primario, estos cambian solos. */
+  --primario-claro: color-mix(in srgb, var(--color-primario) 12%, #fff);
+  --primario-medio: color-mix(in srgb, var(--color-primario) 35%, #fff);
+  --primario-oscuro: color-mix(in srgb, var(--color-primario) 80%, #000);
+
+  --fuente-marca: "Playfair Display", Georgia, serif;
+  --radio: 16px;
+  --sombra: 0 2px 10px rgb(58 42 48 / 0.06);
+  --sombra-alta: 0 14px 34px rgb(58 42 48 / 0.14);
 }
 
 /* ---------- 2. BASE ---------- */
@@ -25,71 +34,204 @@
 /* El atributo "hidden" debe ganarle a cualquier "display" de abajo */
 [hidden] { display: none !important; }
 
+html { scroll-behavior: smooth; }   /* al saltar a #catalogo baja suave */
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--color-fondo);
   color: var(--color-texto);
-  line-height: 1.4;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 img { max-width: 100%; display: block; }
 
 main {
-  padding: 16px;
+  padding: 0 16px 32px;
   max-width: 1200px;
   margin: 0 auto;
 }
 
-/* ---------- 3. ENCABEZADO ---------- */
+/* ---------- 3. FRANJA Y ENCABEZADO ---------- */
+.franja {
+  background: var(--primario-oscuro);
+  color: #fff;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 7px 12px;
+}
+
 .encabezado {
+  position: sticky;          /* se queda pegado arriba al bajar */
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  background: var(--color-primario);
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--color-primario) 94%, transparent);
+  backdrop-filter: blur(8px);  /* desenfoca lo que pasa por detrás */
   color: var(--color-secundario);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;              /* deja que el nombre se recorte si es largo */
 }
 
 .logo {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   border-radius: 50%;
   background: #fff;
 }
 
-/* Nombre de la tienda: misma fuente que el logo (la carga index.html) */
+/* Nombre de la tienda: misma fuente que el logo */
 .encabezado h1 {
   margin: 0;
-  font-family: "Playfair Display", Georgia, serif;   /* Georgia = reserva parecida */
+  font-family: var(--fuente-marca);
   font-style: italic;
-  font-weight: 400;          /* el h1 es negrita por defecto: sin esto el navegador
-                                inventaría una "negrita falsa" y se vería mal */
-  /* clamp(mínimo, ideal, máximo): crece con el ancho de la pantalla (vw),
-     pero nunca baja de 1.6rem (celular) ni pasa de 2.25rem (computadora) */
+  font-weight: 400;          /* sin esto el navegador inventa una negrita falsa */
   font-size: clamp(1.6rem, 1.2rem + 2vw, 2.25rem);
   line-height: 1.1;
-  text-align: center;        /* si un nombre largo baja de línea, queda centrado */
-  overflow-wrap: anywhere;   /* nunca se sale de la pantalla */
+  overflow-wrap: anywhere;
 }
 
-/* ---------- 4. FILTROS (buscador, categorías, tallas) ---------- */
+.encabezado-whatsapp {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  color: var(--color-secundario);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.encabezado-whatsapp:hover { background: rgb(255 255 255 / 0.15); }
+
+/* ---------- 4. PORTADA ---------- */
+.portada {
+  margin: 16px 0 0;
+  padding: 40px 24px;
+  border-radius: 24px;
+  text-align: center;
+  /* Degradado suave con el color de la marca + un brillo circular */
+  background:
+    radial-gradient(circle at 85% 15%, rgb(255 255 255 / 0.7), transparent 45%),
+    linear-gradient(135deg, var(--primario-claro), var(--primario-medio));
+  animation: aparecer 0.6s ease both;
+}
+
+.portada-sobre {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--primario-oscuro);
+}
+
+.portada-titulo {
+  margin: 0 auto 12px;
+  max-width: 16ch;
+  font-family: var(--fuente-marca);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.4rem);
+  line-height: 1.1;
+}
+.portada-titulo em { color: var(--color-primario); }
+
+.portada-texto {
+  margin: 0 auto 22px;
+  max-width: 44ch;
+  color: var(--color-suave);
+}
+
+.portada-boton {
+  display: inline-block;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--color-primario);
+  color: var(--color-secundario);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primario) 35%, transparent);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.portada-boton:hover { transform: translateY(-2px); }
+
+/* ---------- 5. CÓMO FUNCIONA (3 pasos) ---------- */
+.pasos {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* 3 pasos lado a lado, también en celular */
+  gap: 8px;
+  margin: 16px 0 28px;
+  padding: 0;
+}
+
+.pasos li {
+  display: flex;
+  flex-direction: column;    /* celular: número arriba, texto abajo */
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 8px;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+.pasos strong { display: block; font-size: 0.88rem; }
+
+.paso-num {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primario-claro);
+  color: var(--color-primario);
+  font-family: var(--fuente-marca);
+  font-style: italic;
+  font-size: 1.1rem;
+}
+
+/* ---------- 6. FILTROS (buscador, categorías, tallas) ---------- */
+.catalogo { scroll-margin-top: 80px; }   /* que el encabezado no tape el inicio */
+
 .buscador {
   width: 100%;
-  padding: 10px 14px;
+  padding: 11px 16px;
   margin-bottom: 12px;
   border: 1px solid var(--color-borde);
   border-radius: 999px;
   background: #fff;
   font: inherit;
   font-size: 16px;           /* con menos de 16px, el iPhone hace zoom al escribir */
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.buscador:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px var(--primario-claro);
 }
 
 /* En celular los títulos "Categorías" y "Tallas" se ocultan para ahorrar
-   espacio (los botones se entienden solos). Siguen existiendo para
-   lectores de pantalla. En computadora sí se muestran (ver sección 8). */
+   espacio. Siguen existiendo para lectores de pantalla. */
 .filtros-titulo {
   position: absolute;
   width: 1px;
@@ -103,8 +245,9 @@ main {
   display: flex;
   gap: 8px;
   overflow-x: auto;          /* en celular se desliza de lado si no caben */
-  padding-bottom: 8px;
-  margin-bottom: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  scrollbar-width: none;     /* oculta la barra de desplazamiento */
 }
 
 .filtro button {
@@ -115,13 +258,37 @@ main {
   background: #fff;
   color: var(--color-texto);
   font: inherit;
+  font-size: 0.9rem;
   cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
+.filtro button:hover { border-color: var(--color-primario); }
 
 .filtro button.activo {
   background: var(--color-primario);
   border-color: var(--color-primario);
   color: var(--color-secundario);
+}
+
+.resultados-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+
+.seccion-titulo {
+  margin: 0;
+  font-family: var(--fuente-marca);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.6rem;
+}
+
+.contador {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-suave);
 }
 
 .mensaje {
@@ -130,12 +297,12 @@ main {
   padding: 24px 0;
 }
 
-/* ---------- 5. GRILLA DE PRODUCTOS ----------
-   Celular: 2 columnas pequeñas (como la mayoría de tiendas en Instagram). */
+/* ---------- 7. GRILLA DE PRODUCTOS ----------
+   Celular: 2 columnas (como las tiendas de Instagram). */
 .grilla {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 14px;
 }
 
 .tarjeta {
@@ -145,21 +312,59 @@ main {
   overflow: hidden;
   text-decoration: none;
   color: inherit;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  box-shadow: var(--sombra);
+  transition: transform 0.25s, box-shadow 0.25s;
+  animation: aparecer 0.5s ease both;
+}
+.tarjeta:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-alta);
 }
 
-.tarjeta img {
-  width: 100%;
+/* Caja de la foto: aquí se apilan foto 1 y foto 2 */
+.tarjeta-foto {
+  position: relative;
   aspect-ratio: 3 / 4;       /* todas las fotos del mismo tamaño */
-  object-fit: cover;
-  background: var(--color-borde);
+  background: var(--primario-claro);
+  overflow: hidden;
 }
 
-.tarjeta-info { padding: 10px; }
+.tarjeta-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.4s, transform 0.6s;
+}
+
+/* La segunda foto empieza invisible y aparece al pasar el mouse */
+.tarjeta-foto .foto-hover { opacity: 0; }
+.tarjeta:hover .foto-hover { opacity: 1; }
+.tarjeta:hover .tarjeta-foto img { transform: scale(1.04); }
+
+/* Etiqueta pequeña sobre la foto (categoría o "Agotado") */
+.etiqueta {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-primario);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.etiqueta.agotado { color: #b3261e; }
+
+.tarjeta-info { padding: 12px; }
 
 .tarjeta h2 {
-  font-size: 0.95rem;
-  margin: 0 0 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 6px;
 }
 
 .precio {
@@ -169,7 +374,7 @@ main {
 }
 
 .tallas-mini {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--color-suave);
   margin: 0;
 }
@@ -179,7 +384,9 @@ main {
   font-weight: 600;
 }
 
-/* ---------- 6. DETALLE DEL PRODUCTO ---------- */
+/* ---------- 8. DETALLE DEL PRODUCTO ---------- */
+.detalle { padding-top: 16px; animation: aparecer 0.4s ease both; }
+
 .volver {
   display: inline-block;
   margin-bottom: 12px;
@@ -195,6 +402,7 @@ main {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   border-radius: var(--radio);
+  scrollbar-width: none;
 }
 
 .detalle-fotos img {
@@ -203,11 +411,53 @@ main {
   object-fit: cover;
   scroll-snap-align: start;
   border-radius: var(--radio);
-  background: var(--color-borde);
+  background: var(--primario-claro);
 }
 
-.detalle-info h2 { margin: 16px 0 4px; }
-.detalle-info h3 { font-size: 1rem; margin: 20px 0 8px; }
+.detalle-miniaturas {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.detalle-miniaturas button {
+  width: 64px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+.detalle-miniaturas button.activa {
+  border-color: var(--color-primario);
+  opacity: 1;
+}
+.detalle-miniaturas img { aspect-ratio: 3 / 4; object-fit: cover; }
+
+.detalle-categoria {
+  margin: 18px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-suave);
+}
+
+.detalle-info h2 {
+  margin: 4px 0 6px;
+  font-family: var(--fuente-marca);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.precio-grande { font-size: 1.5rem; }
+
+.detalle-info h3 { font-size: 0.95rem; margin: 22px 0 10px; }
 
 .descripcion {
   color: var(--color-suave);
@@ -221,15 +471,17 @@ main {
 }
 
 .tallas-elegir button {
-  min-width: 52px;
-  padding: 10px 14px;        /* botones grandes = fáciles de tocar con el dedo */
+  min-width: 54px;
+  padding: 11px 14px;        /* botones grandes = fáciles de tocar con el dedo */
   border: 2px solid var(--color-borde);
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
 }
+.tallas-elegir button:hover:not(:disabled) { border-color: var(--color-primario); }
 
 .tallas-elegir button.elegida {
   border-color: var(--color-primario);
@@ -246,84 +498,143 @@ main {
 .boton-whatsapp {
   display: block;
   margin-top: 24px;
-  padding: 14px;
-  border-radius: var(--radio);
+  padding: 15px;
+  border-radius: 999px;
   background: var(--color-whatsapp);
   color: #fff;
   text-align: center;
   font-weight: 700;
   text-decoration: none;
+  box-shadow: 0 8px 20px rgb(31 168 85 / 0.3);
+  transition: transform 0.2s;
 }
+.boton-whatsapp:hover { transform: translateY(-2px); }
 
 .boton-whatsapp.desactivado {
-  background: #c9c9c9;
+  background: #d2c8cb;
+  box-shadow: none;
   pointer-events: none;      /* no se puede tocar mientras esté apagado */
 }
 
-/* ---------- 7. TABLET (desde 600px de ancho) ---------- */
-@media (min-width: 600px) {
-  .grilla { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .tarjeta h2 { font-size: 1rem; }
+.garantias {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 16px;
+  background: var(--primario-claro);
+  border-radius: var(--radio);
+  font-size: 0.88rem;
+}
+.garantias li { padding: 4px 0 4px 26px; position: relative; }
+.garantias li::before {        /* el ✓ antes de cada línea */
+  content: "✓";
+  position: absolute;
+  left: 4px;
+  color: var(--color-primario);
+  font-weight: 700;
 }
 
-/* ---------- 8. COMPUTADORA (desde 900px de ancho) ---------- */
+/* ---------- 9. PIE DE PÁGINA ---------- */
+.pie {
+  margin-top: 24px;
+  padding: 36px 16px 44px;
+  text-align: center;
+  background: var(--primario-claro);
+  border-top: 1px solid var(--color-borde);
+}
+
+.pie-nombre {
+  margin: 0;
+  font-family: var(--fuente-marca);
+  font-style: italic;
+  font-size: 2rem;
+  color: var(--color-primario);
+}
+
+.pie-texto { margin: 4px 0 18px; color: var(--color-suave); font-size: 0.9rem; }
+
+.pie-whatsapp {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: var(--color-whatsapp);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---------- 10. ANIMACIÓN DE ENTRADA ---------- */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Si la persona pidió "reducir movimiento" en su teléfono, no animamos */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- 11. TABLET (desde 600px de ancho) ---------- */
+@media (min-width: 600px) {
+  .pasos li { flex-direction: row; text-align: left; gap: 12px; padding: 12px 16px; font-size: 0.9rem; }
+  .pasos strong { display: inline; font-size: inherit; }
+  .grilla { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .tarjeta h2 { font-size: 1rem; }
+  .portada { padding: 56px 32px; }
+}
+
+/* ---------- 12. COMPUTADORA (desde 900px de ancho) ---------- */
 @media (min-width: 900px) {
+  .encabezado { padding: 12px 32px; }
+
   /* Catálogo en dos columnas: barra lateral fija de 220px + productos */
   .catalogo {
     display: grid;
     grid-template-columns: 220px 1fr;
-    gap: 24px;
+    gap: 28px;
     align-items: start;
   }
 
   .filtros {
     position: sticky;        /* la barra se queda visible al bajar */
-    top: 16px;
+    top: 84px;               /* debajo del encabezado pegajoso */
     background: #fff;
     border-radius: var(--radio);
     padding: 16px;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+    box-shadow: var(--sombra);
   }
 
-  /* En la barra lateral los títulos sí se ven */
   .filtros-titulo {
     position: static;
     width: auto;
     height: auto;
     overflow: visible;
     clip-path: none;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.1em;
     color: var(--color-suave);
     margin: 16px 0 8px;
   }
 
-  /* Categorías: una debajo de otra, como un menú */
-  #filtro-categorias {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  #filtro-categorias button { text-align: left; border-radius: 8px; }
-
-  /* Tallas: varias por fila, bajando de línea si no caben */
+  #filtro-categorias { flex-direction: column; align-items: stretch; }
+  #filtro-categorias button { text-align: left; border-radius: 10px; }
   #filtro-tallas { flex-wrap: wrap; overflow-x: visible; }
 
-  /* Con la barra lateral queda menos espacio: 3 columnas de productos */
-  .grilla { grid-template-columns: repeat(3, 1fr); }
+  .resultados-cabecera { margin-top: 0; }
 
   /* Detalle en dos columnas: fotos a la izquierda, datos a la derecha */
   .detalle-contenido {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
+    grid-template-columns: minmax(0, 460px) 1fr;   /* la foto no pasa de 460px */
+    gap: 48px;
     align-items: start;
   }
-
-  .detalle-info h2 { margin-top: 0; }
+  .detalle-galeria { position: sticky; top: 84px; }
+  .detalle-categoria { margin-top: 0; }
 }
 
-/* ---------- 9. PANTALLA GRANDE (desde 1200px) ---------- */
+/* ---------- 13. PANTALLA GRANDE (desde 1200px) ---------- */
 @media (min-width: 1200px) {
   .grilla { grid-template-columns: repeat(4, 1fr); }
 }

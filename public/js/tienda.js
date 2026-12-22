@@ -107,6 +107,32 @@ async function cargarAjustes() {
   const raiz = document.documentElement.style;
   raiz.setProperty("--color-primario", ajustes.color_primario);
   raiz.setProperty("--color-secundario", ajustes.color_secundario);
+
+  // Pie de página: el nombre otra vez, en grande
+  $("pie-nombre").textContent = ajustes.nombre_tienda;
+
+  // Enlaces de WhatsApp del encabezado y del pie (solo si hay número)
+  if (ajustes.whatsapp) {
+    const saludo = "Hola, quiero agendar una visita para ver sus productos.";
+    const enlace = "https://wa.me/" + ajustes.whatsapp + "?text=" + encodeURIComponent(saludo);
+    ["whatsapp-encabezado", "whatsapp-pie"].forEach((id) => {
+      $(id).href = enlace;
+      $(id).hidden = false;
+    });
+  }
+}
+
+// Nombre de la categoría de un producto (o "" si no tiene)
+function nombreCategoria(producto) {
+  const categoria = categorias.find((c) => c.id === producto.categoria_id);
+  return categoria ? categoria.nombre : "";
+}
+
+// Versión corta para botones y etiquetas: "Ropa interior femenina" → "Femenina".
+// Si tu mamá crea una categoría con otro nombre, se muestra tal cual.
+function nombreCorto(nombre) {
+  const corto = nombre.replace(/^ropa interior\s+/i, "");
+  return corto.charAt(0).toUpperCase() + corto.slice(1);
 }
 
 
@@ -182,7 +208,7 @@ function dibujarFiltros() {
   );
   dibujarBotones(
     $("filtro-categorias"),
-    conProductos.map((c) => ({ valor: c.id, texto: c.nombre })),
+    conProductos.map((c) => ({ valor: c.id, texto: nombreCorto(c.nombre) })),
     filtroCategoria,
     (valor) => {
       filtroCategoria = valor;
@@ -240,6 +266,8 @@ function dibujarCatalogo() {
   }
 
   const visibles = productosVisibles();
+  $("contador").textContent =
+    visibles.length + (visibles.length === 1 ? " producto" : " productos");
   if (visibles.length === 0) {
     mostrarMensaje("No encontramos productos con estos filtros.");
     return;
@@ -257,11 +285,20 @@ function crearTarjeta(producto) {
   tarjeta.className = "tarjeta";
   tarjeta.href = "#producto/" + producto.id;   // al tocarla, va al detalle
 
+  // Caja de la foto: foto principal + (si existe) la segunda foto,
+  // que el CSS muestra al pasar el mouse en computadora.
+  const caja = document.createElement("div");
+  caja.className = "tarjeta-foto";
+
   const fotos = fotosOrdenadas(producto);
-  const img = document.createElement("img");
-  img.alt = producto.nombre;
-  img.loading = "lazy";   // la foto se descarga solo cuando está por verse
-  if (fotos.length > 0) img.src = fotos[0].url;
+  fotos.slice(0, 2).forEach((f, i) => {
+    const img = document.createElement("img");
+    img.src = f.url;
+    img.alt = i === 0 ? producto.nombre : "";   // la 2ª es decorativa
+    img.loading = "lazy";   // la foto se descarga solo cuando está por verse
+    if (i === 1) img.className = "foto-hover";
+    caja.append(img);
+  });
 
   const info = document.createElement("div");
   info.className = "tarjeta-info";
@@ -277,15 +314,23 @@ function crearTarjeta(producto) {
   tallas.className = "tallas-mini";
   // Reutilizamos tallasConStock: así esta regla está escrita en un solo lugar
   const disponibles = tallasConStock(producto);
+
+  // Etiqueta sobre la foto: "Agotado" o el nombre de la categoría
+  const etiqueta = document.createElement("span");
+  etiqueta.className = "etiqueta";
   if (disponibles.length > 0) {
     tallas.textContent = "Tallas: " + disponibles.join(" · ");
+    etiqueta.textContent = nombreCorto(nombreCategoria(producto));
   } else {
     tallas.textContent = "Agotado";
     tallas.classList.add("agotado-etiqueta");
+    etiqueta.textContent = "Agotado";
+    etiqueta.classList.add("agotado");
   }
+  if (etiqueta.textContent) caja.append(etiqueta);
 
   info.append(nombre, precio, tallas);
-  tarjeta.append(img, info);
+  tarjeta.append(caja, info);
   return tarjeta;
 }
 
@@ -294,19 +339,47 @@ function crearTarjeta(producto) {
 function dibujarDetalle(producto) {
   tallaElegida = null;   // cada vez que se abre un producto, sin talla elegida
 
+  $("detalle-categoria").textContent = nombreCategoria(producto);
   $("detalle-nombre").textContent = producto.nombre;
   $("detalle-precio").textContent = precioBonito(producto.precio);
   $("detalle-descripcion").textContent = producto.descripcion ?? "";
 
   // Fotos (hasta 3): se deslizan de lado en el celular
   const fotos = $("detalle-fotos");
+  const miniaturas = $("detalle-miniaturas");
   fotos.replaceChildren();
-  fotosOrdenadas(producto).forEach((f, i) => {
+  miniaturas.replaceChildren();
+  const lista = fotosOrdenadas(producto);
+
+  lista.forEach((f, i) => {
     const img = document.createElement("img");
     img.src = f.url;
     img.alt = producto.nombre + " · foto " + (i + 1);
     fotos.append(img);
+
+    // Miniatura: al tocarla, desliza la galería hasta esa foto
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.setAttribute("aria-label", "Ver foto " + (i + 1));
+    boton.classList.toggle("activa", i === 0);
+    const mini = document.createElement("img");
+    mini.src = f.url;
+    mini.alt = "";
+    boton.append(mini);
+    boton.addEventListener("click", () => {
+      fotos.scrollTo({ left: img.offsetLeft - fotos.offsetLeft, behavior: "smooth" });
+    });
+    miniaturas.append(boton);
   });
+  miniaturas.hidden = lista.length < 2;   // con 1 sola foto no hacen falta
+
+  // Al deslizar con el dedo, marcamos la miniatura de la foto que se ve
+  fotos.onscroll = () => {
+    const actual = Math.round(fotos.scrollLeft / fotos.clientWidth);
+    miniaturas.querySelectorAll("button").forEach((b, i) =>
+      b.classList.toggle("activa", i === actual)
+    );
+  };
 
   // Botones de talla: TODAS las tallas, pero las agotadas desactivadas
   const contenedor = $("detalle-tallas");
@@ -363,8 +436,9 @@ function actualizarBotonWhatsapp(producto) {
   }
 
   // Caso 4: todo listo → armamos el mensaje
+  // Mensaje pensado para el modelo de visita: la clienta pide ver la prenda
   const mensaje =
-    "Hola, quiero pedir:\n" +
+    "Hola, quiero agendar una visita para ver:\n" +
     "• Producto: " + producto.nombre + "\n" +
     "• Talla: " + tallaElegida + "\n" +
     "• Precio: " + precioBonito(producto.precio);
@@ -372,7 +446,7 @@ function actualizarBotonWhatsapp(producto) {
   // encodeURIComponent convierte espacios, tildes y saltos de línea
   // en un formato seguro para ir dentro de una dirección web.
   boton.href = "https://wa.me/" + ajustes.whatsapp + "?text=" + encodeURIComponent(mensaje);
-  boton.textContent = "Pedir talla " + tallaElegida + " por WhatsApp";
+  boton.textContent = "Agendar visita · talla " + tallaElegida;
   boton.classList.remove("desactivado");
   boton.removeAttribute("aria-disabled");
 }
@@ -402,6 +476,12 @@ function mostrarVistaSegunDireccion() {
     // Dirección vacía, o un producto que ya no existe/no está activo
     $("vista-detalle").hidden = true;
     $("vista-catalogo").hidden = false;
+
+    // "#catalogo" (botón de la portada): bajar hasta los productos
+    if (location.hash === "#catalogo") {
+      $("catalogo").scrollIntoView();
+      return;
+    }
   }
   window.scrollTo(0, 0);   // empezar arriba al cambiar de vista
 }

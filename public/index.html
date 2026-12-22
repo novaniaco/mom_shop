@@ -5,10 +5,10 @@
   <!-- Hace que en el celular la página use el ancho real de la pantalla -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tienda</title>
-  <!-- Fuente del nombre de la tienda (la misma del logo): Playfair Display,
-       solo cursiva 400. "preconnect" abre la conexión con Google antes,
-       para que la fuente llegue más rápido. "display=swap" muestra el
-       nombre con una fuente de reserva mientras se descarga. -->
+  <meta name="description" content="Ropa interior de mujer, hombre y niña. Mira la prenda en persona antes de comprar: agenda tu visita por WhatsApp.">
+  <!-- Color de la barra del navegador en el celular (el rosado de la marca) -->
+  <meta name="theme-color" content="#a8566f">
+  <!-- Fuente de la marca: Playfair Display cursiva 400 (la misma del logo) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400&display=swap">
@@ -16,36 +16,68 @@
 </head>
 <body>
 
-  <!-- ENCABEZADO: el logo y el nombre los pone tienda.js desde "ajustes" -->
+  <!-- FRANJA SUPERIOR: el mensaje principal del modelo de venta -->
+  <div class="franja">Mira y toca la prenda antes de comprar · Agenda tu visita por WhatsApp</div>
+
+  <!-- ENCABEZADO: el logo y el nombre los pone tienda.js desde "ajustes".
+       Es "sticky": se queda pegado arriba al bajar. -->
   <header class="encabezado">
-    <img id="logo" class="logo" alt="" hidden>
-    <h1 id="nombre-tienda">Cargando…</h1>
+    <a href="#" class="marca" aria-label="Ir al inicio">
+      <img id="logo" class="logo" alt="" hidden>
+      <h1 id="nombre-tienda">Cargando…</h1>
+    </a>
+    <!-- Botón rápido de WhatsApp (tienda.js le pone el número) -->
+    <a id="whatsapp-encabezado" class="encabezado-whatsapp" target="_blank" rel="noopener" hidden>
+      Escríbenos
+    </a>
   </header>
 
   <main>
-    <!-- VISTA 1: CATÁLOGO (lista de productos) -->
-    <section id="vista-catalogo" class="catalogo">
-      <!-- FILTROS: en celular van arriba; en computadora son una barra lateral.
-           Es el MISMO HTML: solo el CSS cambia cómo se acomoda. -->
-      <aside class="filtros">
-        <input id="buscador" class="buscador" type="search"
-               placeholder="Buscar producto…" aria-label="Buscar producto">
+    <!-- VISTA 1: CATÁLOGO (portada + lista de productos) -->
+    <section id="vista-catalogo">
 
-        <h2 class="filtros-titulo">Categorías</h2>
-        <!-- Botones de categoría (los crea tienda.js) -->
-        <nav id="filtro-categorias" class="filtro" aria-label="Filtrar por categoría"></nav>
+      <!-- PORTADA: frase de bienvenida -->
+      <div class="portada">
+        <p class="portada-sobre">Nueva colección</p>
+        <h2 class="portada-titulo">Comodidad que se siente <em>suave</em></h2>
+        <p class="portada-texto">Ropa interior para mujer, hombre y niña. Elige lo que te gusta y te lo llevamos para que lo veas en persona.</p>
+        <a href="#catalogo" class="portada-boton">Ver productos</a>
+      </div>
 
-        <h2 class="filtros-titulo">Tallas</h2>
-        <!-- Botones de talla (los crea tienda.js) -->
-        <nav id="filtro-tallas" class="filtro" aria-label="Filtrar por talla"></nav>
-      </aside>
+      <!-- CÓMO FUNCIONA: 3 pasos del modelo de visita -->
+      <ol class="pasos" aria-label="Cómo comprar">
+        <li><span class="paso-num">1</span><span><strong>Elige</strong> el producto y tu talla</span></li>
+        <li><span class="paso-num">2</span><span><strong>Escríbenos</strong> por WhatsApp</span></li>
+        <li><span class="paso-num">3</span><span><strong>Agendamos</strong> una visita y la ves en persona</span></li>
+      </ol>
 
-      <div class="resultados">
-        <!-- Mensajes: "Cargando…", "No hay productos", errores -->
-        <p id="mensaje" class="mensaje">Cargando productos…</p>
+      <div id="catalogo" class="catalogo">
+        <!-- FILTROS: en celular van arriba; en computadora son una barra lateral.
+             Es el MISMO HTML: solo el CSS cambia cómo se acomoda. -->
+        <aside class="filtros">
+          <input id="buscador" class="buscador" type="search"
+                 placeholder="Buscar producto…" aria-label="Buscar producto">
 
-        <!-- Aquí tienda.js dibuja una tarjeta por producto -->
-        <div id="lista-productos" class="grilla"></div>
+          <h2 class="filtros-titulo">Categorías</h2>
+          <nav id="filtro-categorias" class="filtro" aria-label="Filtrar por categoría"></nav>
+
+          <h2 class="filtros-titulo">Tallas</h2>
+          <nav id="filtro-tallas" class="filtro" aria-label="Filtrar por talla"></nav>
+        </aside>
+
+        <div class="resultados">
+          <div class="resultados-cabecera">
+            <h2 class="seccion-titulo">Productos</h2>
+            <!-- Cuántos productos se ven con los filtros actuales -->
+            <p id="contador" class="contador"></p>
+          </div>
+
+          <!-- Mensajes: "Cargando…", "No hay productos", errores -->
+          <p id="mensaje" class="mensaje">Cargando productos…</p>
+
+          <!-- Aquí tienda.js dibuja una tarjeta por producto -->
+          <div id="lista-productos" class="grilla"></div>
+        </div>
       </div>
     </section>
 
@@ -54,11 +86,16 @@
       <a href="#" class="volver">← Volver al catálogo</a>
 
       <div class="detalle-contenido">
-        <div id="detalle-fotos" class="detalle-fotos"></div>
+        <div class="detalle-galeria">
+          <div id="detalle-fotos" class="detalle-fotos"></div>
+          <!-- Miniaturas: tocar una muestra esa foto (las crea tienda.js) -->
+          <div id="detalle-miniaturas" class="detalle-miniaturas"></div>
+        </div>
 
         <div class="detalle-info">
+          <p id="detalle-categoria" class="detalle-categoria"></p>
           <h2 id="detalle-nombre"></h2>
-          <p id="detalle-precio" class="precio"></p>
+          <p id="detalle-precio" class="precio precio-grande"></p>
           <p id="detalle-descripcion" class="descripcion"></p>
 
           <h3>Elige tu talla</h3>
@@ -69,10 +106,23 @@
              target="_blank" rel="noopener" aria-disabled="true">
             Elige una talla para pedir
           </a>
+
+          <ul class="garantias">
+            <li>Ves y tocas la prenda antes de pagar</li>
+            <li>Pagas solo si te gusta</li>
+            <li>Atención directa por WhatsApp</li>
+          </ul>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="pie">
+    <p id="pie-nombre" class="pie-nombre"></p>
+    <p class="pie-texto">Ropa interior para toda la familia · Ecuador</p>
+    <a id="whatsapp-pie" class="pie-whatsapp" target="_blank" rel="noopener" hidden>Agenda tu visita por WhatsApp</a>
+  </footer>
 
   <!-- Librería de Supabase desde CDN (versión fija para que no cambie sola) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
