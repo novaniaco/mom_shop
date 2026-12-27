@@ -394,7 +394,9 @@ function crearTarjeta(producto) {
   const tallas = document.createElement("p");
   tallas.className = "tallas-mini";
   // Reutilizamos tallasConStock: así esta regla está escrita en un solo lugar
-  const disponibles = tallasConStock(producto);
+  // Si el modelo tiene varios colores, mostramos las tallas de TODOS sus colores
+  // (por ejemplo, un color en talla 40 y otro en 42).
+  const disponibles = [...new Set(coloresDelModelo(producto).flatMap(tallasConStock))].sort(compararTallas);
 
   // Etiqueta sobre la foto: "Agotado" o el nombre de la categoría
   const etiqueta = document.createElement("span");
