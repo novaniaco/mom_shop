@@ -638,3 +638,45 @@ main {
 @media (min-width: 1200px) {
   .grilla { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ---------- 14. COLORES DEL MISMO MODELO ---------- */
+.circulo-color {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--circulo);
+  border: 1px solid rgb(58 42 48 / 0.18);   /* para que el blanco se vea */
+}
+
+.colores-mini {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.colores-mini span:last-child {
+  margin-left: 4px;
+  font-size: 0.75rem;
+  color: var(--color-suave);
+}
+
+.colores-lista { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* En el detalle, los círculos son botones grandes (fáciles de tocar) */
+.colores-lista .circulo-color {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--color-borde);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.colores-lista .circulo-color:hover { transform: scale(1.08); }
+.colores-lista .circulo-color.activo {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-primario);
+}
+.colores-lista .circulo-color.agotado { opacity: 0.35; }
+
+.detalle-colores h3 span { font-weight: 400; color: var(--color-suave); }

@@ -243,6 +243,67 @@ function actualizarCatalogo() {
 }
 
 
+// ---------- 4a. MODELOS Y COLORES ----------
+// Regla simple que tu mamá puede manejar desde el panel:
+//   "Bóxer Moll – Rojo"  →  modelo "Bóxer Moll", color "Rojo"
+// Todo lo que va ANTES del guion es el modelo; lo que va DESPUÉS, el color.
+// Si el nombre no tiene guion, el producto es un modelo de un solo color.
+function partesNombre(producto) {
+  const partes = producto.nombre.split(/\s+[–—-]\s+/);   // guion largo o corto con espacios
+  if (partes.length < 2) return { modelo: producto.nombre.trim(), color: "" };
+  const color = partes.pop().trim();
+  return { modelo: partes.join(" – ").trim(), color };
+}
+
+// Clave para agrupar: mismo modelo Y misma categoría
+function claveModelo(producto) {
+  return normalizarTexto(partesNombre(producto).modelo) + "|" + (producto.categoria_id ?? "");
+}
+
+// Todos los colores (productos) del mismo modelo, en el orden de la lista
+function coloresDelModelo(producto) {
+  const clave = claveModelo(producto);
+  return productos.filter((p) => claveModelo(p) === clave);
+}
+
+// Color del círculo a partir del nombre del color. Se busca la palabra
+// más larga que coincida ("verde menta" gana sobre "verde").
+const COLORES = {
+  "azul marino": "#1f2a4a", "verde menta": "#6fe0c8", "verde agua": "#3fd0c0",
+  "celeste aqua": "#a8d8d8", "amarillo pastel": "#f6eba0",
+  lila: "#c8a2c8", piel: "#e3c9a8", amarillo: "#f2dc6b", rojo: "#d40037",
+  celeste: "#7fb2e0", turquesa: "#0e6e7a", gris: "#5b5b60", negro: "#1e1e20",
+  durazno: "#f3c9a5", blanco: "#ffffff", vino: "#73213f", coral: "#ed757a",
+  fucsia: "#d0157a", marfil: "#f3efe0", rosa: "#f4a6c0", morado: "#7b3fa0",
+  azul: "#2f5fb3", verde: "#3cb371", crema: "#f5ecd7", beige: "#e3d3b5",
+};
+function hexDeColor(nombreColor) {
+  const texto = normalizarTexto(nombreColor);
+  let mejor = null;
+  Object.keys(COLORES).forEach((clave) => {
+    if (texto.includes(normalizarTexto(clave)) && (!mejor || clave.length > mejor.length)) mejor = clave;
+  });
+  return mejor ? COLORES[mejor] : "#d9cfd2";   // gris rosado si no lo reconoce
+}
+
+// Un círculo de color. Si recibe "alElegir", es un botón; si no, solo un punto.
+function crearCirculo(producto, alElegir) {
+  const { color } = partesNombre(producto);
+  const circulo = document.createElement(alElegir ? "button" : "span");
+  circulo.className = "circulo-color";
+  circulo.style.setProperty("--circulo", hexDeColor(color));
+  circulo.title = color;
+  if (alElegir) {
+    circulo.type = "button";
+    circulo.setAttribute("aria-label", "Color " + color);
+    circulo.addEventListener("click", alElegir);
+  } else {
+    circulo.setAttribute("aria-hidden", "true");
+  }
+  return circulo;
+}
+
+
 // ---------- 4b. CATÁLOGO ----------
 
 // Aplica los 3 filtros a la vez: categoría + talla + texto buscado.
@@ -274,7 +335,18 @@ function dibujarCatalogo() {
   }
   mostrarMensaje("");
 
-  visibles.forEach((p) => lista.append(crearTarjeta(p)));
+  // Una tarjeta por MODELO: si varios colores pasan los filtros,
+  // se muestra el primero y debajo los círculos de todos sus colores.
+  const vistos = new Set();
+  let modelos = 0;
+  visibles.forEach((p) => {
+    const clave = claveModelo(p);
+    if (vistos.has(clave)) return;
+    vistos.add(clave);
+    modelos++;
+    lista.append(crearTarjeta(p));
+  });
+  $("contador").textContent = modelos + (modelos === 1 ? " modelo" : " modelos");
 }
 
 // Crea la tarjeta de UN producto.
@@ -303,8 +375,10 @@ function crearTarjeta(producto) {
   const info = document.createElement("div");
   info.className = "tarjeta-info";
 
+  // Si el modelo tiene varios colores, el título es solo el modelo
+  const colores = coloresDelModelo(producto);
   const nombre = document.createElement("h2");
-  nombre.textContent = producto.nombre;
+  nombre.textContent = colores.length > 1 ? partesNombre(producto).modelo : producto.nombre;
 
   const precio = document.createElement("p");
   precio.className = "precio";
@@ -330,6 +404,18 @@ function crearTarjeta(producto) {
   if (etiqueta.textContent) caja.append(etiqueta);
 
   info.append(nombre, precio, tallas);
+
+  // Puntos de color (solo informativos en la tarjeta)
+  if (colores.length > 1) {
+    const puntos = document.createElement("div");
+    puntos.className = "colores-mini";
+    colores.forEach((c) => puntos.append(crearCirculo(c)));
+    const cuantos = document.createElement("span");
+    cuantos.textContent = colores.length + " colores";
+    puntos.append(cuantos);
+    info.append(puntos);
+  }
+
   tarjeta.append(caja, info);
   return tarjeta;
 }
@@ -343,6 +429,20 @@ function dibujarDetalle(producto) {
   $("detalle-nombre").textContent = producto.nombre;
   $("detalle-precio").textContent = precioBonito(producto.precio);
   $("detalle-descripcion").textContent = producto.descripcion ?? "";
+
+  // Colores del mismo modelo: al tocar uno, vamos a ese producto.
+  // Cada color es su propio producto, con sus fotos, tallas y stock.
+  const colores = coloresDelModelo(producto);
+  $("detalle-colores").hidden = colores.length < 2;
+  $("detalle-color-nombre").textContent = partesNombre(producto).color;
+  const listaColores = $("detalle-colores-lista");
+  listaColores.replaceChildren();
+  colores.forEach((c) => {
+    const circulo = crearCirculo(c, () => { location.hash = "#producto/" + c.id; });
+    if (c.id === producto.id) circulo.classList.add("activo");
+    if (tallasConStock(c).length === 0) circulo.classList.add("agotado");
+    listaColores.append(circulo);
+  });
 
   // Fotos (hasta 3): se deslizan de lado en el celular
   const fotos = $("detalle-fotos");
