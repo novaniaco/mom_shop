@@ -131,7 +131,16 @@
   </footer>
 
   <!-- Librería de Supabase desde CDN (versión fija para que no cambie sola) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <!-- Si algo falla al cargar (por ejemplo, un celular con navegador muy antiguo),
+       mostramos el motivo en vez de quedarnos en "Cargando…" para siempre. -->
+  <script>
+    window.addEventListener("error", function (e) {
+      var m = document.getElementById("mensaje");
+      if (m) m.textContent = "No se pudo cargar la tienda. Ábrela en Chrome o actualiza tu navegador. (" + (e.message || "error") + ")";
+    });
+  </script>
+  <!-- Librería de Supabase guardada en nuestro propio sitio (no depende de otro servidor) -->
+  <script src="js/vendor/supabase.js"></script>
   <!-- El orden importa: primero la configuración, luego la lógica -->
   <script src="js/config.js"></script>
   <script src="js/tienda.js"></script>
