@@ -47,6 +47,9 @@ function precioBonito(precio) {
 
 // Ordena tallas de forma lógica: XS, S, M, L, XL… y números (32, 34…).
 // Si sort usara orden alfabético, quedaría "L, M, S, XL", que confunde.
+// Todo se vende por caja: el precio de cada producto es el de la caja completa.
+const PRESENTACION = "Caja de 3 unidades";
+
 const ORDEN_TALLAS = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
 function compararTallas(a, b) {
@@ -383,6 +386,10 @@ function crearTarjeta(producto) {
   const precio = document.createElement("p");
   precio.className = "precio";
   precio.textContent = precioBonito(producto.precio);
+  const textoCaja = document.createElement("span");
+  textoCaja.className = "precio-caja";
+  textoCaja.textContent = " · caja x3";
+  precio.append(textoCaja);
 
   const tallas = document.createElement("p");
   tallas.className = "tallas-mini";
@@ -428,6 +435,7 @@ function dibujarDetalle(producto) {
   $("detalle-categoria").textContent = nombreCategoria(producto);
   $("detalle-nombre").textContent = producto.nombre;
   $("detalle-precio").textContent = precioBonito(producto.precio);
+  $("detalle-presentacion").textContent = PRESENTACION + " · precio por caja";
   $("detalle-descripcion").textContent = producto.descripcion ?? "";
 
   // Colores del mismo modelo: al tocar uno, vamos a ese producto.
@@ -541,7 +549,8 @@ function actualizarBotonWhatsapp(producto) {
     "Hola, quiero agendar una visita para ver:\n" +
     "• Producto: " + producto.nombre + "\n" +
     "• Talla: " + tallaElegida + "\n" +
-    "• Precio: " + precioBonito(producto.precio);
+    "• Presentación: " + PRESENTACION + "\n" +
+    "• Precio: " + precioBonito(producto.precio) + " la caja";
 
   // encodeURIComponent convierte espacios, tildes y saltos de línea
   // en un formato seguro para ir dentro de una dirección web.

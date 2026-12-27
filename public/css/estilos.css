@@ -691,3 +691,16 @@ main {
 .colores-lista .circulo-color.agotado { opacity: 0.35; }
 
 .detalle-colores h3 span { font-weight: 400; color: var(--color-suave); }
+
+/* ---------- 15. VENTA POR CAJA ---------- */
+.precio-caja { font-weight: 500; font-size: 0.78rem; color: var(--color-suave); }
+.presentacion {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primario-claro);
+  color: var(--primario-oscuro);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
