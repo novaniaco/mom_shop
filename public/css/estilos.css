@@ -704,3 +704,11 @@ main {
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* ---------- 16. AVISO DEBAJO DEL BOTÓN DE WHATSAPP ---------- */
+.aviso-compra {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-suave);
+}

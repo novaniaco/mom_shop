@@ -116,7 +116,7 @@ async function cargarAjustes() {
 
   // Enlaces de WhatsApp del encabezado y del pie (solo si hay número)
   if (ajustes.whatsapp) {
-    const saludo = "Hola, quiero agendar una visita para ver sus productos.";
+    const saludo = "Hola, quiero información de sus productos.";
     const enlace = "https://wa.me/" + ajustes.whatsapp + "?text=" + encodeURIComponent(saludo);
     ["whatsapp-encabezado", "whatsapp-pie"].forEach((id) => {
       $(id).href = enlace;
@@ -544,9 +544,9 @@ function actualizarBotonWhatsapp(producto) {
   }
 
   // Caso 4: todo listo → armamos el mensaje
-  // Mensaje pensado para el modelo de visita: la clienta pide ver la prenda
+  // Mensaje del pedido: la clienta llega a WhatsApp con todo ya escrito
   const mensaje =
-    "Hola, quiero agendar una visita para ver:\n" +
+    "Hola, quiero pedir:\n" +
     "• Producto: " + producto.nombre + "\n" +
     "• Talla: " + tallaElegida + "\n" +
     "• Presentación: " + PRESENTACION + "\n" +
@@ -555,7 +555,7 @@ function actualizarBotonWhatsapp(producto) {
   // encodeURIComponent convierte espacios, tildes y saltos de línea
   // en un formato seguro para ir dentro de una dirección web.
   boton.href = "https://wa.me/" + ajustes.whatsapp + "?text=" + encodeURIComponent(mensaje);
-  boton.textContent = "Agendar visita · talla " + tallaElegida;
+  boton.textContent = "Pedir por WhatsApp · talla " + tallaElegida;
   boton.classList.remove("desactivado");
   boton.removeAttribute("aria-disabled");
 }

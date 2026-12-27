@@ -5,7 +5,7 @@
   <!-- Hace que en el celular la página use el ancho real de la pantalla -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tienda</title>
-  <meta name="description" content="Ropa interior de mujer, hombre y niña. Mira la prenda en persona antes de comprar: agenda tu visita por WhatsApp.">
+  <meta name="description" content="Ropa interior de mujer, hombre y niña, por caja de 3 unidades. Pide por WhatsApp.">
   <!-- Color de la barra del navegador en el celular (el rosado de la marca) -->
   <meta name="theme-color" content="#a8566f">
   <!-- Fuente de la marca: Playfair Display cursiva 400 (la misma del logo) -->
@@ -17,8 +17,6 @@
 <body>
 
   <!-- FRANJA SUPERIOR: el mensaje principal del modelo de venta -->
-  <div class="franja">Mira y toca la prenda antes de comprar · Agenda tu visita por WhatsApp</div>
-
   <!-- ENCABEZADO: el logo y el nombre los pone tienda.js desde "ajustes".
        Es "sticky": se queda pegado arriba al bajar. -->
   <header class="encabezado">
@@ -40,16 +38,9 @@
       <div class="portada">
         <p class="portada-sobre">Nueva colección</p>
         <h2 class="portada-titulo">Comodidad que se siente <em>suave</em></h2>
-        <p class="portada-texto">Ropa interior para mujer, hombre y niña. Elige lo que te gusta y te lo llevamos para que lo veas en persona.</p>
+        <p class="portada-texto">Ropa interior para mujer, hombre y niña. Cajas de 3 unidades. Elige lo que te gusta y pídelo por WhatsApp.</p>
         <a href="#catalogo" class="portada-boton">Ver productos</a>
       </div>
-
-      <!-- CÓMO FUNCIONA: 3 pasos del modelo de visita -->
-      <ol class="pasos" aria-label="Cómo comprar">
-        <li><span class="paso-num">1</span><span><strong>Elige</strong> el producto y tu talla</span></li>
-        <li><span class="paso-num">2</span><span><strong>Escríbenos</strong> por WhatsApp</span></li>
-        <li><span class="paso-num">3</span><span><strong>Agendamos</strong> una visita y la ves en persona</span></li>
-      </ol>
 
       <div id="catalogo" class="catalogo">
         <!-- FILTROS: en celular van arriba; en computadora son una barra lateral.
@@ -114,11 +105,8 @@
             Elige una talla para pedir
           </a>
 
-          <ul class="garantias">
-            <li>Ves y tocas la prenda antes de pagar</li>
-            <li>Pagas solo si te gusta</li>
-            <li>Atención directa por WhatsApp</li>
-          </ul>
+          <!-- Aviso corto debajo del botón: lo que la clienta debe saber antes de escribir -->
+          <p class="aviso-compra">Todo se atiende por WhatsApp · El envío se paga por separado</p>
         </div>
       </div>
     </section>
@@ -127,8 +115,8 @@
   <!-- PIE DE PÁGINA -->
   <footer class="pie">
     <p id="pie-nombre" class="pie-nombre"></p>
-    <p class="pie-texto">Ropa interior para toda la familia · Ecuador</p>
-    <a id="whatsapp-pie" class="pie-whatsapp" target="_blank" rel="noopener" hidden>Agenda tu visita por WhatsApp</a>
+    <p class="pie-texto">Todo se atiende por WhatsApp · El envío se paga por separado</p>
+    <a id="whatsapp-pie" class="pie-whatsapp" target="_blank" rel="noopener" hidden>Pide por WhatsApp</a>
   </footer>
 
   <!-- Librería de Supabase desde CDN (versión fija para que no cambie sola) -->
