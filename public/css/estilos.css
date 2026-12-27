@@ -28,6 +28,16 @@
   --sombra-alta: 0 14px 34px rgb(58 42 48 / 0.14);
 }
 
+/* Celulares con navegador antiguo no entienden color-mix: les damos
+   los tonos ya calculados para el rosado de la marca. */
+@supports not (color: color-mix(in srgb, red 50%, white)) {
+  :root {
+    --primario-claro: #f6eef1;
+    --primario-medio: #e5cad3;
+    --primario-oscuro: #864559;
+  }
+}
+
 /* ---------- 2. BASE ---------- */
 * { box-sizing: border-box; }   /* el padding no agranda las cajas */
 
@@ -72,6 +82,7 @@ main {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px;
+  background: var(--color-primario);   /* respaldo para celulares antiguos */
   background: color-mix(in srgb, var(--color-primario) 94%, transparent);
   backdrop-filter: blur(8px);  /* desenfoca lo que pasa por detrás */
   color: var(--color-secundario);
